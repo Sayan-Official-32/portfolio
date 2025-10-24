@@ -1,42 +1,62 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { FaJs, FaReact, FaNodeJs, FaPython, FaDatabase,FaJava } from "react-icons/fa";
+import { FaJs, FaNodeJs, FaPython, FaDatabase, FaJava } from "react-icons/fa";
 import { BiLogoPostgresql } from "react-icons/bi";
-import { RiNextjsFill,RiTailwindCssFill } from "react-icons/ri";
+import { RiNextjsFill, RiTailwindCssFill } from "react-icons/ri";
 import { CgFigma } from "react-icons/cg";
+import { SiC, SiMysql } from "react-icons/si";
 
 export default function Skills() {
   const [skills] = useState([
-    { id: 1, name: "JavaScript", icon: <FaJs size={50} /> },
-    { id: 2, name: "React", icon: <FaReact size={50} /> },
-    { id: 3, name: "Node.js", icon: <FaNodeJs size={50} /> },
-    { id: 4, name: "Python", icon: <FaPython size={50} /> },
-    { id: 5, name: "MongoDB", icon: <FaDatabase size={50} /> },
-    { id: 6, name: "Java", icon: <FaJava size={50} /> },
-    { id: 7, name: "Postgresql", icon: <BiLogoPostgresql size={50} /> },
-    { id: 8, name: "Next.js", icon: <RiNextjsFill size={50} /> },
+    { id: 1, name: "C Programming", icon: <SiC size={50}/> },
+    { id: 2, name: "Python", icon: <FaPython size={50} /> },
+    { id: 3, name: "Java", icon: <FaJava size={50} /> },
+    { id: 4, name: "JavaScript", icon: <FaJs size={50} /> },
+    { id: 5, name: "Node.js", icon: <FaNodeJs size={50} /> },
+    { id: 6, name: "MongoDB", icon: <FaDatabase size={50} /> },
+    { id: 7, name: "MySQL", icon: <SiMysql size={50} /> },
+    { id: 8, name: "Postgresql", icon: <BiLogoPostgresql size={50} /> },
     { id: 9, name: "Tailwind", icon: <RiTailwindCssFill size={50} /> },
     { id: 10, name: "Figma", icon: <CgFigma size={50} /> },
   ]);
 
+
   const [experiences] = useState([
     {
       id: 1,
-      company: "Google",
-      role: "Lead Software Engineer",
-      period: "Nov 2019 - Present",
+      company: "Gameonix",
+      role: "Wbe Backend Developer",
+      period: "Oct 2025 - Dec 2025",
       description:
-        "Developed innovative solutions for Google's core search algorithms, optimizing search accuracy and user experience. Developed innovative solutions for Google's core search algorithms, optimizing search accuracy and user experience. Developed innovative solutions for Google's core search algorithms, optimizing search accuracy and user experience. Developed innovative solutions for Google's core search algorithms, optimizing search accuracy and user experience.",
-      logo: "/assets/google.svg",
+        "Worked as a Web Backend Developer at Gameonix, designing and implementing scalable server-side architecture for web applications. Built RESTful APIs, optimized database queries, ensured security and performance, and collaborated with cross-functional teams to deliver reliable features and seamless user experiences.",
+      logo: "/assets/gameonix.jpg",
     },
     {
       id: 2,
-      company: "Youtube",
-      role: "Software Engineer",
-      period: "Jan 2017 - Oct 2019",
+      company: "EcoShudhra",
+      role: "Frontend Developer",
+      period: "Sep 2025 - Nov 2025",
       description:
-        "At Youtube, I served as a  Software Engineer, focusing on the design and implementation of backend systems for the social media giant's dynamic platform. Working on projects that involved large-scale data processing and user engagement features, I leveraged my expertise to ensure seamless functionality and scalability.",
-      logo: "/assets/youtube.svg",
+        "Selected for the role of Frontend Developer at EcoShudhra after a thorough evaluation process. Demonstrated strong skills in web technologies and teamwork. Prepared to join the team and participate in orientation, contributing to real-world projects under professional supervision.",
+      logo: "/assets/ecoshudhra.jpeg",
+    },
+    {
+      id: 3,
+      company: "AICTE",
+      role: "AI & ML Training and Internship Program",
+      period: "May 2024 - July 2024",
+      description:
+        "Successfully completed the AICTE-approved Artificial Intelligence & Machine Learning program, gaining hands-on experience with Python, machine learning algorithms, deep learning concepts, and real-world projects. Developed practical skills in data analysis, model deployment, and AI problem-solving.",
+      logo: "/assets/AICTE.png",
+    },
+    {
+      id: 4,
+      company: "Corizo",
+      role: "Artificial Intelligence Training and Internship Program",
+      period: "Feb 2024 - Mar 2024",
+      description:
+        "Successfully completed a two-month Artificial Intelligence training and internship program with Corizo EdTech, covering Python, Machine Learning, Deep Learning, and real-world AI projects. Demonstrated skills in data analysis, model building, and teamwork through hands-on industry projects and expert-led sessions.",
+      logo: "/assets/corizo.webp",
     },
   ]);
 
@@ -118,7 +138,6 @@ export default function Skills() {
             </motion.div>
           ))}
         </div>
-
       </div>
     </div>
   );

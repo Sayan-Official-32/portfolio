@@ -94,7 +94,7 @@ export default function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: "easeInOut" }}
         >
-          <img className="h-full w-full" src="/assets/hero-vector.svg" alt="Hero Vector" />
+          <img className="h-full w-full" src="/assets/hero-vector.png" alt="Hero Vector" />
         </motion.div>
       </div>
     </div>

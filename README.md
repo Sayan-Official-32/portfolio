@@ -52,7 +52,6 @@ If you like this project, please star it and share it with your friends!
 ## Contact
 If you have any questions or suggestions, feel free to reach out via:
 - **Email:** paulsayan0685@gmail.com
-- **LinkedIn:** [@sathishk-dev](https://www.linkedin.com/in/sayan-paul-562497284)
 
 ---
 Made with ❤️ by Sayan Paul.
