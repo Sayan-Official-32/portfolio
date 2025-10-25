@@ -7,15 +7,16 @@ export default function Navbar() {
   const [hasShadow, setHasShadow] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
+  // Add Navbar shadow on scroll
   useEffect(() => {
     const handleScroll = () => {
       setHasShadow(window.scrollY > 0);
     };
-
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Smooth scroll to sections
   const scrollToSection = (id) => {
     const section = document.getElementById(id);
     if (section) {
@@ -27,13 +28,24 @@ export default function Navbar() {
     setIsOpen(false);
   };
 
+  // Step 4 ✅: Resume PDF download handler
+  const handleDownload = () => {
+    const link = document.createElement("a");
+    link.href = "/assets/resume.pdf"; // Path inside public/assets
+    link.download = "Sayan-Paul-Resume.pdf"; // Desired file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <motion.nav
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className={`fixed lg:px-28 px-5 top-0 left-0 w-full z-50 bg-white p-5 transition-shadow duration-300 ${hasShadow ? "shadow-md" : "shadow-none"
-        }`}
+      className={`fixed lg:px-28 px-5 top-0 left-0 w-full z-50 bg-white p-5 transition-shadow duration-300 ${
+        hasShadow ? "shadow-md" : "shadow-none"
+      }`}
     >
       <div className="container mx-auto flex justify-between items-center">
         <motion.img
@@ -63,8 +75,9 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <motion.a
-          href=""
+        {/* Resume Button (Desktop) */}
+        <motion.button
+          onClick={handleDownload}
           className="hidden relative lg:inline-block px-4 py-2 font-medium group"
         >
           <span className="absolute inset-0 w-full h-full transition duration-200 ease-out transform translate-x-1 translate-y-1 bg-black group-hover:-translate-x-0 group-hover:-translate-y-0"></span>
@@ -72,8 +85,9 @@ export default function Navbar() {
           <span className="relative text-black group-hover:text-white flex items-center gap-x-3">
             Resume <TbDownload size={16} />
           </span>
-        </motion.a>
+        </motion.button>
 
+        {/* Mobile Menu Button */}
         <motion.button
           className="lg:hidden text-2xl"
           onClick={() => setIsOpen(!isOpen)}
@@ -111,8 +125,10 @@ export default function Navbar() {
                   </button>
                 </motion.li>
               ))}
-              <motion.a
-                href=""
+
+              {/* Resume Button (Mobile) */}
+              <motion.button
+                onClick={handleDownload}
                 className="relative inline-block px-4 py-2 font-semibold group"
                 whileHover={{ scale: 1.1 }}
               >
@@ -121,7 +137,7 @@ export default function Navbar() {
                 <span className="relative text-black group-hover:text-white flex items-center gap-x-3">
                   Resume <TbDownload size={16} />
                 </span>
-              </motion.a>
+              </motion.button>
             </ul>
           </motion.div>
         )}

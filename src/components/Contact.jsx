@@ -10,6 +10,14 @@ export default function Contact() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
 
+  // Array of social media data
+  const socialLinks = [
+    { icon: BiLogoGmail, url: "mailto:aicoder001@gmail.com" },
+    { icon: IoLogoLinkedin, url: "https://www.linkedin.com/in/sayan-paul-562497284" },
+    { icon: IoLogoTwitter, url: "https://twitter.com/sayanpaul" },
+    { icon: BsGithub, url: "https://github.com/Sayan-Official-32" },
+  ];
+
   return (
     <motion.div
       ref={ref}
@@ -55,19 +63,19 @@ export default function Contact() {
                 Get In Touch
               </motion.button>
 
-              <div className='flex items-center gap-x-2 lg:gap-x-5'>
-                {[BiLogoGmail, IoLogoLinkedin, IoLogoTwitter, BsGithub].map((Icon, index) => (
-                  <motion.a
-                    key={index}
-                    href="#"
-                    className="bg-white p-2 lg:p-3 rounded border-2 border-black"
-                    whileHover={{ scale: 1.1, backgroundColor: "#000", color: "#fff" }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
-                  </motion.a>
-                ))}
-              </div>
+              {socialLinks.map(({ icon: Icon, url }, index) => (
+                <motion.a
+                  key={index}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white p-2 lg:p-3 rounded border-2 border-black"
+                  whileHover={{ scale: 1.1, backgroundColor: "#000", color: "#fff" }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
+                </motion.a>
+              ))}
             </motion.div>
           </form>
         </motion.div>
@@ -100,12 +108,12 @@ export default function Contact() {
             <motion.a
               whileHover={{ x: 5 }}
               className='flex items-center gap-2 group'
-              href="tele:+919134336227"
+              href="tele:+911234567890"
             >
               <span className='border-2 transition-all border-transparent group-hover:border-black rounded-full p-[5px]'>
                 <FaPhone className="w-3 h-3 lg:w-4 lg:h-4" />
               </span>
-              +91 9134336227
+              +91 1234567890
             </motion.a>
           </div>
         </motion.div>
