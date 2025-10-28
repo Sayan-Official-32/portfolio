@@ -31,7 +31,7 @@ export default function Navbar() {
   // Resume PDF download handler
   const handleDownload = () => {
     const link = document.createElement("a");
-    link.href = "public/assets/resume.pdf"; 
+    link.href = "public/assets/resume/resume.pdf"; 
     link.download = "Sayan-Paul-Resume.pdf"; // Desired file name
     document.body.appendChild(link);
     link.click();
@@ -53,7 +53,7 @@ export default function Navbar() {
           whileTap={{ scale: 0.9 }}
           onClick={() => scrollToSection("home")}
           className="h-9 cursor-pointer"
-          src="public\assets\favicon.png"
+          src="\assets\name\favicon.png"
           alt="Logo"
         />
 
