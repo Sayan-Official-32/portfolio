@@ -1,17 +1,20 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { IoLogoLinkedin, IoLogoTwitter } from "react-icons/io5";
+import { IoLogoLinkedin, IoLogoFacebook, IoLogoInstagram } from "react-icons/io5";
 import { BiLogoGmail } from "react-icons/bi";
 import { BsGithub } from "react-icons/bs";
 import { TypeAnimation } from "react-type-animation";
+import { SiX } from "react-icons/si";
 
 export default function Home() {
   // Array of social media data
   const socialLinks = [
     { icon: BiLogoGmail, url: "mailto:aicoder001@gmail.com" },
     { icon: IoLogoLinkedin, url: "https://www.linkedin.com/in/sayan-paul-562497284" },
-    { icon: IoLogoTwitter, url: "https://twitter.com/sayanpaul" },
+    { icon: SiX, url: "https://x.com/SayanPaul0685" },
     { icon: BsGithub, url: "https://github.com/Sayan-Official-32" },
+    { icon: IoLogoFacebook , url: "https://www.facebook.com/share/1BZnjpDUXE/" }, 
+    { icon: IoLogoInstagram , url: "https://www.instagram.com/sayanpaul7455" }, 
   ];
 
   return (
@@ -107,7 +110,7 @@ export default function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: "easeInOut" }}
         >
-          <img className="h-full w-full" src="/assets/hero-vector.png" alt="Hero Vector" />
+          <img className="h-full w-full" src="public\assets\large-pic\hero-vector.png" alt="Hero Vector" />
         </motion.div>
       </div>
     </div>

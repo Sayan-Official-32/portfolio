@@ -7,14 +7,14 @@ const projects = [
     id: 1,
     title: "Crypto Screener Application",
     description: "A powerful tool for tracking and analyzing cryptocurrency trends in real-time.",
-    image: "/assets/project1.png",
+    image: "public/assets/projects/project1.png",
     link: "#"
   },
   {
     id: 2,
     title: "Stock Market Dashboard",
     description: "An interactive dashboard to monitor stock prices and market trends efficiently.",
-    image: "/assets/project1.png",
+    image: "public/assets/projects/project1.png",
     link: "#"
   }
 ];
