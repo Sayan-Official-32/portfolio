@@ -11,7 +11,7 @@ export default function About() {
         transition={{ type: "spring", stiffness: 80, damping: 10 }}
         viewport={{ once: true }}
       >
-        <img src="public\assets\large-pic\about-me.png" alt="About Me Illustration" />
+        <img src="public\assets\about-me.png" alt="About Me Illustration" />
       </motion.div>
 
       <motion.div

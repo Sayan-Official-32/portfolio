@@ -29,7 +29,7 @@ export default function Skills() {
       period: "Oct 2025 - Dec 2025",
       description:
         "Worked as a Web Backend Developer at Gameonix, designing and implementing scalable server-side architecture for web applications. Built RESTful APIs, optimized database queries, ensured security and performance, and collaborated with cross-functional teams to deliver reliable features and seamless user experiences.",
-      logo: "public/assets/experience-logo/gameonix.jpg",
+      logo: "public/assets/gameonix.jpg",
     },
     {
       id: 2,
@@ -38,7 +38,7 @@ export default function Skills() {
       period: "Sep 2025 - Nov 2025",
       description:
         "Selected for the role of Frontend Developer at EcoShudhra after a thorough evaluation process. Demonstrated strong skills in web technologies and teamwork. Prepared to join the team and participate in orientation, contributing to real-world projects under professional supervision.",
-      logo: "public/assets/experience-logo/ecoshudhra.jpeg",
+      logo: "public/assets/ecoshudhra.jpeg",
     },
     {
       id: 3,
@@ -47,7 +47,7 @@ export default function Skills() {
       period: "May 2024 - July 2024",
       description:
         "Successfully completed the AICTE-approved Artificial Intelligence & Machine Learning program, gaining hands-on experience with Python, machine learning algorithms, deep learning concepts, and real-world projects. Developed practical skills in data analysis, model deployment, and AI problem-solving.",
-      logo: "public/assets/experience-logo/AICTE.png",
+      logo: "public/assets/AICTE.png",
     },
     {
       id: 4,
@@ -56,7 +56,7 @@ export default function Skills() {
       period: "Feb 2024 - Mar 2024",
       description:
         "Successfully completed a two-month Artificial Intelligence training and internship program with Corizo EdTech, covering Python, Machine Learning, Deep Learning, and real-world AI projects. Demonstrated skills in data analysis, model building, and teamwork through hands-on industry projects and expert-led sessions.",
-      logo: "public/assets/experience-logo/corizo.png",
+      logo: "public/assets/corizo.png",
     },
   ]);
 
