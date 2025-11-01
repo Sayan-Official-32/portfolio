@@ -4,7 +4,7 @@ import { HiOutlineMenu, HiX } from "react-icons/hi";
 import { TbDownload } from "react-icons/tb";
 import styled from "styled-components";
 
-// Animated Resume Button Component (inline)
+// NEW: Animated Resume Button (as per your final code/style)
 const ResumeButton = ({ onClick, className }) => (
   <StyledWrapper className={className}>
     <button onClick={onClick}>
@@ -12,51 +12,51 @@ const ResumeButton = ({ onClick, className }) => (
         Resume <TbDownload size={16} />
       </span>
       <div className="star-1">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784.11 815.53">
-          <path className="fil0" d="M392.05 0c-20.9,210.08-184.06,378.41-392.05,407.78
-            207.96,29.37 371.12,197.68 392.05,407.74
-            20.93,-210.06 184.09,-378.37 392.05,-407.74
-            -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"/>
+        <svg xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 784.11 815.53" style={{shapeRendering: 'geometricPrecision', textRendering: 'geometricPrecision', imageRendering: 'optimizeQuality', fillRule: 'evenodd', clipRule: 'evenodd'}} version="1.1" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg">
+          <g id="Layer_x0020_1">
+            <metadata id="CorelCorpID_0Corel-Layer" />
+            <path className="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z" />
+          </g>
         </svg>
       </div>
       <div className="star-2">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784.11 815.53">
-          <path className="fil0" d="M392.05 0c-20.9,210.08-184.06,378.41-392.05,407.78
-            207.96,29.37 371.12,197.68 392.05,407.74
-            20.93,-210.06 184.09,-378.37 392.05,-407.74
-            -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"/>
+        <svg xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 784.11 815.53" style={{shapeRendering: 'geometricPrecision', textRendering: 'geometricPrecision', imageRendering: 'optimizeQuality', fillRule: 'evenodd', clipRule: 'evenodd'}} version="1.1" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg">
+          <g id="Layer_x0020_1">
+            <metadata id="CorelCorpID_0Corel-Layer" />
+            <path className="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z" />
+          </g>
         </svg>
       </div>
       <div className="star-3">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784.11 815.53">
-          <path className="fil0" d="M392.05 0c-20.9,210.08-184.06,378.41-392.05,407.78
-            207.96,29.37 371.12,197.68 392.05,407.74
-            20.93,-210.06 184.09,-378.37 392.05,-407.74
-            -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"/>
+        <svg xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 784.11 815.53" style={{shapeRendering: 'geometricPrecision', textRendering: 'geometricPrecision', imageRendering: 'optimizeQuality', fillRule: 'evenodd', clipRule: 'evenodd'}} version="1.1" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg">
+          <g id="Layer_x0020_1">
+            <metadata id="CorelCorpID_0Corel-Layer" />
+            <path className="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z" />
+          </g>
         </svg>
       </div>
       <div className="star-4">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784.11 815.53">
-          <path className="fil0" d="M392.05 0c-20.9,210.08-184.06,378.41-392.05,407.78
-            207.96,29.37 371.12,197.68 392.05,407.74
-            20.93,-210.06 184.09,-378.37 392.05,-407.74
-            -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"/>
+        <svg xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 784.11 815.53" style={{shapeRendering: 'geometricPrecision', textRendering: 'geometricPrecision', imageRendering: 'optimizeQuality', fillRule: 'evenodd', clipRule: 'evenodd'}} version="1.1" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg">
+          <g id="Layer_x0020_1">
+            <metadata id="CorelCorpID_0Corel-Layer" />
+            <path className="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z" />
+          </g>
         </svg>
       </div>
       <div className="star-5">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784.11 815.53">
-          <path className="fil0" d="M392.05 0c-20.9,210.08-184.06,378.41-392.05,407.78
-            207.96,29.37 371.12,197.68 392.05,407.74
-            20.93,-210.06 184.09,-378.37 392.05,-407.74
-            -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"/>
+        <svg xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 784.11 815.53" style={{shapeRendering: 'geometricPrecision', textRendering: 'geometricPrecision', imageRendering: 'optimizeQuality', fillRule: 'evenodd', clipRule: 'evenodd'}} version="1.1" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg">
+          <g id="Layer_x0020_1">
+            <metadata id="CorelCorpID_0Corel-Layer" />
+            <path className="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z" />
+          </g>
         </svg>
       </div>
       <div className="star-6">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784.11 815.53">
-          <path className="fil0" d="M392.05 0c-20.9,210.08-184.06,378.41-392.05,407.78
-            207.96,29.37 371.12,197.68 392.05,407.74
-            20.93,-210.06 184.09,-378.37 392.05,-407.74
-            -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"/>
+        <svg xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 784.11 815.53" style={{shapeRendering: 'geometricPrecision', textRendering: 'geometricPrecision', imageRendering: 'optimizeQuality', fillRule: 'evenodd', clipRule: 'evenodd'}} version="1.1" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg">
+          <g id="Layer_x0020_1">
+            <metadata id="CorelCorpID_0Corel-Layer" />
+            <path className="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z" />
+          </g>
         </svg>
       </div>
     </button>
@@ -66,40 +66,40 @@ const ResumeButton = ({ onClick, className }) => (
 const StyledWrapper = styled.div`
   button {
     position: relative;
-    padding: 12px 35px;
-    background: #ffffffff;
-    font-size: 17px;
-    font-weight: 500;
-    color: #181818;
-    border: 3px solid #777675ff;
-    border-radius: 8px;
-    box-shadow: 0 0 0 #3d3c3b8c;
+    padding: 10px 25px;
+    background: #000000ff;
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffffff;
+    box-shadow: 0px 0px 10px 0px rgba(73, 72, 72, 1);
+    border-radius: 10px;
+    border: none;
     transition: all 0.3s ease-in-out;
     cursor: pointer;
   }
   .star-1, .star-2, .star-3, .star-4, .star-5, .star-6 {
     position: absolute;
-    filter: drop-shadow(0 0 0 #000000ff);
+    filter: drop-shadow(0 0 0 #fffdef);
     z-index: -5;
-    transition: all 1s cubic-bezier(0.05, 0.83, 0.43, 0.96);
+    transition: all 0.8s cubic-bezier(0.05, 0.83, 0.43, 0.96);
   }
-  .star-2 { top: 45%; left: 45%; width: 15px; }
-  .star-3 { top: 45%; left: 40%; width: 5px; }
-  .star-4 { top: 20%; left: 40%; width: 8px; transition: all 0.8s cubic-bezier(0, 0.4, 0, 1.01);}
-  .star-5 { top: 25%; left: 45%; width: 15px; transition: all 0.6s cubic-bezier(0, 0.4, 0, 1.01);}
-  .star-6 { top: 5%; left: 50%; width: 5px; transition: all 0.8s ease;}
+  .star-1 { top: 20%; left: 20%; width: 25px;}
+  .star-2 { top: 45%; left: 45%; width: 15px;}
+  .star-3 { top: 40%; left: 40%; width: 5px;}
+  .star-4 { top: 20%; left: 40%; width: 8px;}
+  .star-5 { top: 25%; left: 45%; width: 15px;}
+  .star-6 { top: 5%; left: 50%; width: 5px;}
   button:hover {
-    background: transparent;
-    color: #706761ff;
-    box-shadow: 0 0 25px #0000008c;
+    background: #ffffffff;
+    color: #000000ff;
   }
-  button:hover .star-1 {top: -80%; left: -30%; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  button:hover .star-2 {top: -25%; left: 10%; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  button:hover .star-3 {top: 55%; left: 25%; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  button:hover .star-4 {top: 30%; left: 80%; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  button:hover .star-5 {top: 25%; left: 115%; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  button:hover .star-6 {top: 5%; left: 60%; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  .fil0 { fill: #000000ff; }
+  button:hover .star-1 {top: -20%; left: -20%; width: 20px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
+  button:hover .star-2 {top: 35%; left: -25%; width: 15px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
+  button:hover .star-3 {top: 80%; left: -10%; width: 10px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
+  button:hover .star-4 {top: -25%; left: 105%; width: 20px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
+  button:hover .star-5 {top: 30%; left: 115%; width: 15px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
+  button:hover .star-6 {top: 80%; left: 105%; width: 10px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
+  .fil0 { fill: #424242ff; }
 `;
 
 export default function Navbar() {
