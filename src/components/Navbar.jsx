@@ -130,7 +130,7 @@ export default function Navbar() {
   // Resume PDF download handler
   const handleDownload = () => {
     const link = document.createElement("a");
-    link.href = "assets/resume/resume.pdf";
+    link.href = "/assets/resume/resume.pdf";
     link.download = "Sayan-Paul-Resume.pdf";
     document.body.appendChild(link);
     link.click();
