@@ -32,10 +32,10 @@ This is a personal portfolio website built using Vite+React, Tailwind CSS, and F
    ```sh
    npm run dev
    ```
-   The app will be available at `http://localhost:3000/`.
+   The app will be available at `http://localhost:5173/`.
 
 ## Demo
-Check out the live demo of the portfolio website: [Live Demo](https:)
+Check out the live demo of the portfolio website: [Live Demo](https://sayanpaul-portfolio.vercel.app/)
 
 ## Deployment
 To deploy the portfolio website, you can use platforms like:

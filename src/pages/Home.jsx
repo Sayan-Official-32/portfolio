@@ -55,12 +55,12 @@ export default function Home() {
             </motion.h2>
 
             <motion.h2 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
-              <span className="font-extrabold">Fullstack</span>{" "}
+              <span className="font-extrabold">Mchine Learning</span>{" "}
               <span
                 className="text-white font-extrabold"
                 style={{ WebkitTextStroke: "1px black" }}
               >
-                Developer
+                Engineer
               </span>
             </motion.h2>
 
@@ -75,9 +75,12 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 1 }}
           >
-            Passionate about technology, I specialize in Web Development and Web Designing.
-            I’m focused on building innovative solutions and continuously expanding my skills.
-            My goal is to grow as a developer and contribute to impactful projects in the tech industry.
+          <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
+          I am a passionate <b>Machine Learning enthusiast</b> working towards becoming a Machine Learning Engineer. I have hands-on experience with Python, data preprocessing, exploratory data analysis, and building machine learning models.
+          </p>
+          <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
+          I enjoy exploring how data can be transformed into meaningful insights and intelligent applications. My goal is to build practical ML solutions and grow as a problem-solver in the AI field.
+          </p>
           </motion.p>
 
           {/* Social Media Icons */}

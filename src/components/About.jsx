@@ -26,15 +26,18 @@ export default function About() {
         </h2>
 
         <p className="text-[#71717A] text-sm/6 lg:text-base mt-5 lg:mt-10">
-          I'm a passionate full-stack developer specializing in **React.js & Node.js**. I thrive on blending technical expertise with sleek UI/UX design to build high-performing, user-friendly applications.
+          I am a passionate Machine Learning enthusiast working towards becoming a Machine Learning Engineer. I have hands-on experience with Python, data preprocessing, exploratory data analysis, and building machine learning models.
         </p>
 
         <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
-          My web development journey started in **2024**, and since then, I've continuously evolved, taking on new challenges and keeping up with the latest technologies. Today, I build **cutting-edge web applications** using **Next.js, TypeScript, NestJS, TailwindCSS, Supabase, and more**.
+          I enjoy understanding data, cleaning it, and transforming it into meaningful insights that can drive intelligent decision-making. I am particularly interested in applying machine learning techniques to real-world problems and improving model performance through experimentation.
         </p>
 
         <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
-          Beyond coding, I enjoy sharing insights on **Twitter**, engaging with **Indie Hackers**, and following the journey of **early-stage startups**. Feel free to follow me on **Twitter** or check out my projects on **GitHub**.
+          My goal is to continuously learn, build practical ML projects, and grow as a problem-solver in the field of Artificial Intelligence and Data Science.
+        </p>
+        <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
+          Beyond coding, I enjoy sharing insights on **Linkedin**, and following the journey of **early-stage startups**. Feel free to follow me on **Linkedin** or check out my projects on **GitHub**.
         </p>
       </motion.div>
     </div>

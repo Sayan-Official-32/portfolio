@@ -16,6 +16,20 @@ const projects = [
     description: "An interactive dashboard to monitor stock prices and market trends efficiently.",
     image: "assets/projects/project1.png",
     link: "#"
+  },
+  {
+    id: 3,
+    title: "Crypto Screener Application",
+    description: "A powerful tool for tracking and analyzing cryptocurrency trends in real-time.",
+    image: "/assets/projects/project1.png",
+    link: "#"
+  },
+  {
+    id: 4,
+    title: "Image Gallery",
+    description: "An interactive dashboard to monitor stock prices and market trends efficiently.",
+    image: "assets/projects/image.png",
+    link: "https://image-gallery-six-inky.vercel.app/"
   }
 ];
 
@@ -36,14 +50,26 @@ export default function Projects() {
             transition={{ type: "spring", stiffness: 80, damping: 10, delay: index * 0.2 }}
             viewport={{ once: true }}
           >
+            {/* IMAGE SECTION */}
             <div className="lg:w-[500px] w-full rounded-2xl overflow-hidden">
-              <img
-                className="w-full h-full hover:scale-105 transition-all duration-500 cursor-pointer object-cover"
-                src={project.image}
-                alt={project.title}
-              />
+              {project.link ? (
+                <a href={project.link} target="_blank" rel="noopener noreferrer">
+                  <img
+                    className="w-full h-full hover:scale-105 transition-all duration-500 cursor-pointer object-cover"
+                    src={project.image}
+                    alt={project.title}
+                  />
+                </a>
+              ) : (
+                <img
+                  className="w-full h-full hover:scale-105 transition-all duration-500 cursor-pointer object-cover"
+                  src={project.image}
+                  alt={project.title}
+                />
+              )}
             </div>
 
+            {/* TEXT SECTION */}
             <div className="lg:w-1/2 lg:space-y-6 space-y-4">
               <h2 className="font-extrabold text-white mt-5 lg:mt-0 text-3xl lg:text-5xl">
                 {String(project.id).padStart(2, "0")}
@@ -53,6 +79,7 @@ export default function Projects() {
               <p className="font-light text-sm/6 lg:text-base text-[#71717A]">
                 {project.description}
               </p>
+
               <a href={project.link} className="text-white mt-3 block" target="_blank" rel="noopener noreferrer">
                 <TbExternalLink size={23} />
               </a>
