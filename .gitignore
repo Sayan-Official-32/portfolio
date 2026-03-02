@@ -22,3 +22,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+pandoc .gitignore -o public\assets\resume\resume1.pdf
