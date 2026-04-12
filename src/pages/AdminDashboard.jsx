@@ -43,6 +43,18 @@ export default function AdminDashboard() {
   const [p_status, setPStatus] = useState('Completed');
 
   const [formLoading, setFormLoading] = useState(false);
+  
+  // ================= CERTIFICATION FORM STATE =================
+  const [certifications, setCertifications] = useState([]);
+  const [c_editingId, setCEditingId] = useState(null);
+  const [c_title, setCTitle] = useState('');
+  const [c_issuer, setCIssuer] = useState('');
+  const [c_issueDate, setCIssueDate] = useState('');
+  const [c_description, setCDescription] = useState('');
+  const [c_credentialUrl, setCCredentialUrl] = useState('');
+  const [c_imageFile, setCImageFile] = useState(null);
+  const [c_imageUrl, setCImageUrl] = useState('');
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -59,7 +71,7 @@ export default function AdminDashboard() {
 
   const fetchData = async () => {
     setLoading(true);
-    await Promise.all([fetchExperiences(), fetchProjects()]);
+    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications()]);
     setLoading(false);
   };
 
@@ -71,6 +83,11 @@ export default function AdminDashboard() {
   const fetchProjects = async () => {
     let { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
     if (!error) setProjects(data);
+  };
+
+  const fetchCertifications = async () => {
+    let { data, error } = await supabase.from('certifications').select('*').order('created_at', { ascending: false });
+    if (!error) setCertifications(data);
   };
 
   const handleLogout = async () => {
@@ -186,6 +203,53 @@ export default function AdminDashboard() {
     }
   };
 
+  // ================= CERTIFICATION HANDLERS =================
+  const resetCertForm = () => {
+    setCEditingId(null); setCTitle(''); setCIssuer(''); setCIssueDate(''); setCDescription(''); setCCredentialUrl('');
+    setCImageFile(null); setCImageUrl('');
+  };
+
+  const editCertification = (cert) => {
+    setCEditingId(cert.id); setCTitle(cert.title); setCIssuer(cert.issuer); setCIssueDate(cert.issue_date || ''); 
+    setCDescription(cert.description); setCCredentialUrl(cert.credential_url || '');
+    setCImageUrl(cert.image_url || ''); setCImageFile(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteCertification = async (id) => {
+    if(!window.confirm("Are you sure?")) return;
+    await supabase.from('certifications').delete().eq('id', id);
+    fetchCertifications();
+  };
+
+  const handleCertSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      let uploadedImage = c_imageUrl;
+      if (c_imageFile) {
+        uploadedImage = await uploadFile(c_imageFile, 'cert_assets');
+      }
+
+      const payload = { 
+        title: c_title, 
+        issuer: c_issuer, 
+        issue_date: c_issueDate || null,
+        description: c_description, 
+        credential_url: c_credentialUrl,
+        image_url: uploadedImage 
+      };
+      
+      if (c_editingId) await supabase.from('certifications').update(payload).eq('id', c_editingId);
+      else await supabase.from('certifications').insert(payload);
+      resetCertForm(); fetchCertifications();
+    } catch(err) {
+      alert(`Error! ${err.message}`);
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
   // Tag Add Helpers
   const addTag = (e, state, setter) => {
     if (e.key === 'Enter') {
@@ -224,6 +288,9 @@ export default function AdminDashboard() {
           </button>
           <button onClick={() => setActiveTab('experience')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'experience' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Experience
+          </button>
+          <button onClick={() => setActiveTab('certifications')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'certifications' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+            Manage Certifications
           </button>
         </div>
 
@@ -466,6 +533,81 @@ export default function AdminDashboard() {
                     </div>
                  </div>
               ))}
+            </div>
+          </div>
+        )}
+        {/* CERTIFICATIONS TAB */}
+        {activeTab === 'certifications' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
+              <h2 className="text-xl font-bold mb-6">{c_editingId ? 'Edit Certification' : 'Add Certification'}</h2>
+              <form onSubmit={handleCertSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Title</label>
+                  <input required type="text" value={c_title} onChange={e => setCTitle(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Issuer</label>
+                  <input required type="text" value={c_issuer} onChange={e => setCIssuer(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Issue Date</label>
+                  <input type="date" value={c_issueDate} onChange={e => setCIssueDate(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Credential URL (Optional)</label>
+                  <input type="text" value={c_credentialUrl} onChange={e => setCCredentialUrl(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Certificate Image</label>
+                  <input type="file" accept="image/*" onChange={e => setCImageFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                  {c_imageUrl && !c_imageFile && <img src={c_imageUrl} alt="cert" className="mt-2 h-16 object-contain border rounded" />}
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Description</label>
+                  <textarea required value={c_description} onChange={e => setCDescription(e.target.value)} rows="3" className="w-full border p-2 rounded focus:outline-black focus:ring-black"></textarea>
+                </div>
+                <div className="flex gap-2 pt-2">
+                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                    {formLoading ? 'Saving...' : (c_editingId ? 'Update' : 'Add')}
+                  </button>
+                  {c_editingId && (
+                    <button type="button" onClick={resetCertForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            <div className="lg:col-span-2">
+              <h2 className="text-xl font-bold mb-6">Existing Certifications</h2>
+              {loading ? (
+                <p>Loading...</p>
+              ) : (
+                <div className="space-y-4">
+                  {certifications.map(cert => (
+                    <div key={cert.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
+                      {cert.image_url && <img src={cert.image_url} alt="cert" className="w-20 h-20 object-cover rounded border" />}
+                      <div className="flex-1">
+                        <h3 className="font-bold text-lg">{cert.title}</h3>
+                        <p className="text-gray-500 text-sm font-semibold mb-2">{cert.issuer} {cert.issue_date && `• ${cert.issue_date}`}</p>
+                        <p className="text-gray-700 text-sm whitespace-pre-wrap">{cert.description}</p>
+                        {cert.credential_url && (
+                          <a href={cert.credential_url} target="_blank" rel="noreferrer" className="inline-block mt-3 text-blue-600 text-sm font-bold hover:underline">
+                            View Credential &rarr;
+                          </a>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => editCertification(cert)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 /></button>
+                        <button onClick={() => deleteCertification(cert.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 /></button>
+                      </div>
+                    </div>
+                  ))}
+                  {certifications.length === 0 && <p className="text-gray-500">No certifications found. Add some!</p>}
+                </div>
+              )}
             </div>
           </div>
         )}

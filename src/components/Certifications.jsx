@@ -1,10 +1,28 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FiAward } from 'react-icons/fi';
+import { supabase } from '../utils/supabase';
 
 export default function Certifications() {
+  const [certifications, setCertifications] = useState([]);
+
+  useEffect(() => {
+    fetchCertifications();
+  }, []);
+
+  const fetchCertifications = async () => {
+    const { data, error } = await supabase
+      .from('certifications')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      setCertifications(data);
+    }
+  };
+
   return (
-    <div className="bg-white px-5 lg:px-28 py-12 lg:py-20 border-t" id="certifications">
+    <div className="bg-white px-5 lg:px-28 py-12 lg:py-20 border-t border-gray-100" id="certifications">
       <motion.h2
         className="text-2xl lg:text-4xl text-center text-black"
         initial={{ opacity: 0, y: -20 }}
@@ -19,20 +37,40 @@ export default function Certifications() {
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {/* Placeholder Certificate - user can replace later */}
-        <motion.div 
-            className="p-6 border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-        >
-            <div className="bg-black text-white w-12 h-12 flex items-center justify-center rounded mb-4">
-                <FiAward size={24}/>
-            </div>
-            <h3 className="font-bold text-lg">Machine Learning Specialization</h3>
-            <p className="text-gray-500 text-sm mt-1 mb-3 font-semibold">Coursera / DeepLearning.AI</p>
-            <p className="text-gray-700 text-sm">A foundational deep dive into modern supervised and unsupervised learning techniques.</p>
-        </motion.div>
+        {certifications.map((cert, index) => (
+          <motion.div 
+              key={cert.id}
+              className="p-6 border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col h-full"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              viewport={{ once: true }}
+          >
+              {cert.image_url ? (
+                  <img src={cert.image_url} alt={cert.title} className="w-full h-40 object-contain rounded mb-4 border bg-gray-50" />
+              ) : (
+                  <div className="bg-black text-white w-12 h-12 flex items-center justify-center rounded mb-4 shrink-0">
+                      <FiAward size={24}/>
+                  </div>
+              )}
+              <h3 className="font-bold text-lg leading-tight">{cert.title}</h3>
+              <p className="text-gray-500 text-sm mt-1 mb-3 font-semibold">{cert.issuer} {cert.issue_date && `• ${cert.issue_date}`}</p>
+              <p className="text-gray-700 text-sm flex-grow whitespace-pre-wrap">{cert.description}</p>
+              
+              {cert.credential_url && (
+                <div className="mt-4 pt-4 border-t border-gray-100">
+                  <a href={cert.credential_url} target="_blank" rel="noopener noreferrer" className="text-sm font-bold bg-black text-white px-4 py-2 rounded inline-block hover:bg-gray-800 transition-colors">
+                    Verify Credential &rarr;
+                  </a>
+                </div>
+              )}
+          </motion.div>
+        ))}
+        {certifications.length === 0 && (
+          <div className="col-span-full">
+            <p className="text-gray-500 text-center italic mt-4">Certifications rolling in soon.</p>
+          </div>
+        )}
       </div>
     </div>
   );
