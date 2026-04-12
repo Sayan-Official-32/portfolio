@@ -1,12 +1,14 @@
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
-import Skills from './components/Skills'
 import Navbar from './components/Navbar'
 import About from './components/About'
-import Footer from './components/Footer'
 import Projects from './components/Projects'
+import Skills from './components/Skills'
+import Experience from './components/Experience'
+import Certifications from './components/Certifications'
 import Contact from './components/Contact'
+import Footer from './components/Footer'
 import CustomCursor from './utils/CursorAnimation'
 import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
@@ -16,10 +18,20 @@ function Portfolio() {
     <div className='font-sora scroll-smooth overflow-x-hidden'>
       <CustomCursor/>
       <Navbar />
+      
+      {/* 1. Home / Intro */}
       <Home />
-      <Skills />
+      {/* 2. About / ML Journey */}
       <About />
+      {/* 3. Projects */}
       <Projects />
+      {/* 5. Skills */}
+      <Skills />
+      {/* 6. Experience */}
+      <Experience />
+      {/* 7. Certifications */}
+      <Certifications />
+      {/* 8. Contact */}
       <Contact />
 
       <Footer />
