@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
-import { FiEdit2, FiTrash2, FiLogOut } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiLogOut, FiX } from 'react-icons/fi';
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState('experience');
+  const [activeTab, setActiveTab] = useState('projects'); // Defaulting to projects tab now
   const [experiences, setExperiences] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  // form state
+  // ================= EXPERIENCE FORM STATE =================
   const [editingId, setEditingId] = useState(null);
   const [company, setCompany] = useState('');
   const [role, setRole] = useState('');
@@ -19,12 +20,34 @@ export default function AdminDashboard() {
   const [certFile, setCertFile] = useState(null);
   const [certUrl, setCertUrl] = useState('');
   
+  // ================= PROJECT FORM STATE =================
+  const [p_editingId, setPEditingId] = useState(null);
+  const [p_title, setPTitle] = useState('');
+  const [p_shortDesc, setPShortDesc] = useState('');
+  const [p_detailedDesc, setPDetailedDesc] = useState('');
+  const [p_techStack, setPTechStack] = useState([]);
+  const [p_imageFile, setPImageFile] = useState(null);
+  const [p_imageUrl, setPImageUrl] = useState('');
+  const [p_github, setPGithub] = useState('');
+  const [p_liveUrl, setPLiveUrl] = useState('');
+  const [p_category, setPCategory] = useState('Web');
+  const [p_featured, setPFeatured] = useState(false);
+  const [p_problem, setPProblem] = useState('');
+  const [p_solution, setPSolution] = useState('');
+  const [p_keyFeatures, setPKeyFeatures] = useState([]);
+  const [p_challenges, setPChallenges] = useState('');
+  const [p_results, setPResults] = useState('');
+  const [p_screenshotFiles, setPScreenshotFiles] = useState([]);
+  const [p_screenshotUrls, setPScreenshotUrls] = useState([]);
+  const [p_videoUrl, setPVideoUrl] = useState('');
+  const [p_status, setPStatus] = useState('Completed');
+
   const [formLoading, setFormLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     checkUser();
-    fetchExperiences();
+    fetchData();
   }, []);
 
   const checkUser = async () => {
@@ -34,16 +57,20 @@ export default function AdminDashboard() {
     }
   };
 
-  const fetchExperiences = async () => {
+  const fetchData = async () => {
     setLoading(true);
-    let { data, error } = await supabase
-      .from('experiences')
-      .select('*')
-      .order('created_at', { ascending: false });
-    
-    if (error) console.error('Error fetching experiences:', error);
-    else setExperiences(data);
+    await Promise.all([fetchExperiences(), fetchProjects()]);
     setLoading(false);
+  };
+
+  const fetchExperiences = async () => {
+    let { data, error } = await supabase.from('experiences').select('*').order('created_at', { ascending: false });
+    if (!error) setExperiences(data);
+  };
+
+  const fetchProjects = async () => {
+    let { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+    if (!error) setProjects(data);
   };
 
   const handleLogout = async () => {
@@ -51,213 +78,350 @@ export default function AdminDashboard() {
     navigate('/admin/login');
   };
 
-  const resetForm = () => {
-    setEditingId(null);
-    setCompany('');
-    setRole('');
-    setPeriod('');
-    setDescription('');
-    setLogoFile(null);
-    setLogoUrl('');
-    setCertFile(null);
-    setCertUrl('');
+  // ================= GENERAL UPLOAD UTILITY =================
+  const uploadFile = async (file, bucket) => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${Math.random()}.${fileExt}`;
+    let { error: uploadError } = await supabase.storage.from(bucket).upload(fileName, file);
+    if (uploadError) throw uploadError;
+    const { data } = supabase.storage.from(bucket).getPublicUrl(fileName);
+    return data.publicUrl;
+  };
+
+  // ================= EXPERIENCE HANDLERS =================
+  const resetExpForm = () => {
+    setEditingId(null); setCompany(''); setRole(''); setPeriod(''); setDescription('');
+    setLogoFile(null); setLogoUrl(''); setCertFile(null); setCertUrl('');
   };
 
   const editExperience = (exp) => {
-    setEditingId(exp.id);
-    setCompany(exp.company);
-    setRole(exp.role);
-    setPeriod(exp.period);
-    setDescription(exp.description);
-    setLogoUrl(exp.logo);
-    setLogoFile(null);
-    setCertUrl(exp.certificate_url || '');
-    setCertFile(null);
+    setEditingId(exp.id); setCompany(exp.company); setRole(exp.role); setPeriod(exp.period); setDescription(exp.description);
+    setLogoUrl(exp.logo); setLogoFile(null); setCertUrl(exp.certificate_url || ''); setCertFile(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const deleteExperience = async (id) => {
-    if(!window.confirm("Are you sure you want to delete this?")) return;
-    const { error } = await supabase.from('experiences').delete().eq('id', id);
-    if (!error) {
-      fetchExperiences();
-    } else {
-      console.error(error);
-    }
+    if(!window.confirm("Are you sure?")) return;
+    await supabase.from('experiences').delete().eq('id', id);
+    fetchExperiences();
   };
 
-  const uploadFile = async (file, bucket) => {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Math.random()}.${fileExt}`;
-    const filePath = `${fileName}`;
-
-    let { error: uploadError } = await supabase.storage
-      .from(bucket)
-      .upload(filePath, file);
-
-    if (uploadError) {
-      throw uploadError;
-    }
-    
-    const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
-    return data.publicUrl;
-  };
-
-  const handleSubmit = async (e) => {
+  const handleExpSubmit = async (e) => {
     e.preventDefault();
     setFormLoading(true);
-    
-    let uploadedLogoUrl = logoUrl;
-    let uploadedCertUrl = certUrl;
-    
     try {
-      if (logoFile) {
-        uploadedLogoUrl = await uploadFile(logoFile, 'logos');
-      }
-      if (certFile) {
-        uploadedCertUrl = await uploadFile(certFile, 'certificates');
-      }
+      let uploadedLogoUrl = logoUrl;
+      let uploadedCertUrl = certUrl;
+      if (logoFile) uploadedLogoUrl = await uploadFile(logoFile, 'logos');
+      if (certFile) uploadedCertUrl = await uploadFile(certFile, 'certificates');
       
-      const payload = {
-        company,
-        role,
-        period,
-        description,
-        logo: uploadedLogoUrl,
-        certificate_url: uploadedCertUrl
-      };
-
-      if (editingId) {
-        await supabase.from('experiences').update(payload).eq('id', editingId);
-      } else {
-        await supabase.from('experiences').insert(payload);
-      }
+      const payload = { company, role, period, description, logo: uploadedLogoUrl, certificate_url: uploadedCertUrl };
+      if (editingId) await supabase.from('experiences').update(payload).eq('id', editingId);
+      else await supabase.from('experiences').insert(payload);
       
-      resetForm();
-      fetchExperiences();
+      resetExpForm(); fetchExperiences();
     } catch(err) {
-      console.error(err);
-      alert(`Upload Failed!\nMessage: ${err.message || JSON.stringify(err)}\n\nIMPORTANT: Have you run the 'update_experiences.sql' script in your Supabase Dashboard yet? The database might be rejecting the upload because the 'certificates' storage bucket or 'certificate_url' column hasn't been created.`);
+      alert(`Upload Failed! ${err.message || 'Check connection.'}`);
     } finally {
       setFormLoading(false);
     }
   };
 
+  // ================= PROJECT HANDLERS =================
+  const resetProjForm = () => {
+    setPEditingId(null); setPTitle(''); setPShortDesc(''); setPDetailedDesc(''); setPTechStack([]);
+    setPImageFile(null); setPImageUrl(''); setPGithub(''); setPLiveUrl(''); setPCategory('Web');
+    setPFeatured(false); setPProblem(''); setPSolution(''); setPKeyFeatures([]); setPChallenges('');
+    setPResults(''); setPScreenshotFiles([]); setPScreenshotUrls([]); setPVideoUrl(''); setPStatus('Completed');
+  };
+
+  const editProject = (p) => {
+    setPEditingId(p.id); setPTitle(p.title); setPShortDesc(p.short_description); setPDetailedDesc(p.detailed_description || '');
+    setPTechStack(p.tech_stack || []); setPImageUrl(p.project_image || ''); setPImageFile(null); setPGithub(p.github_link || '');
+    setPLiveUrl(p.live_demo_link || ''); setPCategory(p.category || 'Web'); setPFeatured(p.featured || false);
+    setPProblem(p.problem_statement || ''); setPSolution(p.solution_approach || ''); setPKeyFeatures(p.key_features || []);
+    setPChallenges(p.challenges_faced || ''); setPResults(p.results_metrics || ''); setPScreenshotUrls(p.screenshots_gallery || []);
+    setPScreenshotFiles([]); setPVideoUrl(p.video_demo_link || ''); setPStatus(p.status || 'Completed');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteProject = async (id) => {
+    if(!window.confirm("Are you sure?")) return;
+    await supabase.from('projects').delete().eq('id', id);
+    fetchProjects();
+  };
+
+  const handleProjSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      let coverImage = p_imageUrl;
+      let gallery = [...p_screenshotUrls];
+
+      if (p_imageFile) {
+        coverImage = await uploadFile(p_imageFile, 'project_assets');
+      }
+      for (const file of p_screenshotFiles) {
+        const url = await uploadFile(file, 'project_assets');
+        gallery.push(url);
+      }
+
+      const payload = {
+        title: p_title, short_description: p_shortDesc, detailed_description: p_detailedDesc,
+        tech_stack: p_techStack, project_image: coverImage, github_link: p_github,
+        live_demo_link: p_liveUrl, category: p_category, featured: p_featured,
+        problem_statement: p_problem, solution_approach: p_solution, key_features: p_keyFeatures,
+        challenges_faced: p_challenges, results_metrics: p_results, screenshots_gallery: gallery,
+        video_demo_link: p_videoUrl, status: p_status, created_date: new Date().toISOString()
+      };
+
+      if (p_editingId) await supabase.from('projects').update(payload).eq('id', p_editingId);
+      else await supabase.from('projects').insert(payload);
+      
+      resetProjForm(); fetchProjects();
+    } catch(err) {
+      alert(`Upload Failed! ${err.message || 'Check connection.'}\nDid you run database/setup_projects.sql?`);
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
+  // Tag Add Helpers
+  const addTag = (e, state, setter) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const val = e.target.value.trim();
+      if (val && !state.includes(val)) setter([...state, val]);
+      e.target.value = '';
+    }
+  };
+  const removeTag = (index, state, setter) => {
+    setter(state.filter((_, i) => i !== index));
+  };
+  const removeScreenshot = (index) => {
+    setPScreenshotUrls(p_screenshotUrls.filter((_, i) => i !== index));
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 font-sora">
-      <div className="bg-white border-b sticky top-0 z-10 p-4 lg:px-10">
-        <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-extrabold text-black">Admin Dashboard</h1>
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-gray-50 font-sora pb-20">
+      <div className="bg-white border-b sticky top-0 z-10 p-4 lg:px-10 shadow-sm">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <h1 className="text-xl lg:text-2xl font-extrabold text-black">Portfolio Admin</h1>
+          <div className="flex items-center gap-3">
              <button onClick={() => navigate('/')} className="bg-gray-200 text-black px-4 py-2 rounded font-bold hover:bg-gray-300">View Site</button>
-             <button onClick={handleLogout} className="bg-black text-white px-4 py-2 rounded font-bold flex items-center gap-2">
+             <button onClick={handleLogout} className="bg-black text-white px-4 py-2 rounded font-bold flex items-center gap-2 hover:bg-gray-800">
               <FiLogOut /> Logout
             </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto p-4 lg:p-10">
+      <div className="max-w-7xl mx-auto p-4 lg:p-10">
         {/* TABS */}
-        <div className="flex gap-4 mb-8 border-b pb-4">
-          <button 
-            onClick={() => setActiveTab('experience')}
-            className={`font-bold text-lg px-4 py-2 rounded transition-all ${activeTab === 'experience' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
-          >
-            Manage Experience
-          </button>
-          <button 
-            onClick={() => setActiveTab('projects')}
-            className={`font-bold text-lg px-4 py-2 rounded transition-all ${activeTab === 'projects' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
-          >
+        <div className="flex gap-4 mb-8 border-b pb-4 overflow-x-auto">
+          <button onClick={() => setActiveTab('projects')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'projects' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Projects
+          </button>
+          <button onClick={() => setActiveTab('experience')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'experience' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+            Manage Experience
           </button>
         </div>
 
         {/* EXPERIENCE TAB */}
         {activeTab === 'experience' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
-              <h2 className="text-xl font-bold mb-6">{editingId ? 'Edit Experience' : 'Add Experience'}</h2>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Company</label>
-                  <input required type="text" value={company} onChange={e => setCompany(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
+            {/* Same experience form as before (condensed) */}
+            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border h-fit">
+              <h2 className="text-xl font-bold mb-4">{editingId ? 'Edit Experience' : 'Add Experience'}</h2>
+              <form onSubmit={handleExpSubmit} className="space-y-4">
+                <input required type="text" placeholder="Company" value={company} onChange={e => setCompany(e.target.value)} className="w-full border p-2 rounded" />
+                <input required type="text" placeholder="Role" value={role} onChange={e => setRole(e.target.value)} className="w-full border p-2 rounded" />
+                <input required type="text" placeholder="Period" value={period} onChange={e => setPeriod(e.target.value)} className="w-full border p-2 rounded" />
+                <textarea required placeholder="Description" value={description} onChange={e => setDescription(e.target.value)} rows="4" className="w-full border p-2 rounded"></textarea>
+                <div className="text-sm">Logo: <input type="file" accept="image/*" onChange={e => setLogoFile(e.target.files[0])} /> {logoUrl && !logoFile && <img src={logoUrl} alt="l" className="h-8 mt-1"/>}</div>
+                <div className="text-sm">PDF Cert: <input type="file" accept="application/pdf" onChange={e => setCertFile(e.target.files[0])} /> {certUrl && !certFile && <span className="text-blue-500 block">Uploaded</span>}</div>
+                <div className="flex gap-2">
+                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold">{formLoading ? 'Saving...' : 'Save'}</button>
+                  {editingId && <button type="button" onClick={resetExpForm} className="bg-gray-200 px-4 rounded font-bold">Cancel</button>}
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Role</label>
-                  <input required type="text" value={role} onChange={e => setRole(e.target.value)} className="w-full border p-2 rounded focus:outline-black" />
+              </form>
+            </div>
+            {/* Experience List */}
+            <div className="lg:col-span-2 space-y-4">
+              {experiences.map(exp => (
+                <div key={exp.id} className="bg-white p-4 rounded border flex justify-between">
+                  <div><h3 className="font-bold">{exp.role} @ {exp.company} ({exp.period})</h3></div>
+                  <div className="flex gap-2">
+                    <button onClick={() => editExperience(exp)} className="p-2 bg-gray-100 rounded text-gray-700 hover:bg-gray-200"><FiEdit2 /></button>
+                    <button onClick={() => deleteExperience(exp.id)} className="p-2 bg-red-100 text-red-600 rounded"><FiTrash2 /></button>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Period</label>
-                  <input required type="text" value={period} onChange={e => setPeriod(e.target.value)} className="w-full border p-2 rounded focus:outline-black" />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* PROJECTS TAB */}
+        {activeTab === 'projects' && (
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+            {/* MASSIVE PROJECT FORM */}
+            <div className="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm border h-fit">
+              <h2 className="text-2xl font-bold mb-6 border-b pb-2">{p_editingId ? 'Edit Project' : 'Add New Project'}</h2>
+              <form onSubmit={handleProjSubmit} className="space-y-6">
+                
+                {/* Basic Info */}
+                <div className="space-y-4 bg-gray-50 p-4 rounded border border-gray-100">
+                  <h3 className="font-bold text-gray-700">1. Basic Information</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Project Title*</label>
+                      <input required type="text" value={p_title} onChange={e=>setPTitle(e.target.value)} className="w-full border p-2 rounded" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Category & Status</label>
+                      <div className="flex gap-2">
+                        <select value={p_category} onChange={e=>setPCategory(e.target.value)} className="w-1/2 border p-2 rounded text-sm">
+                          <option value="Web">Web</option> <option value="Mobile">Mobile</option> <option value="ML/AI">ML/AI</option> <option value="IoT">IoT</option> <option value="Other">Other</option>
+                        </select>
+                        <select value={p_status} onChange={e=>setPStatus(e.target.value)} className="w-1/2 border p-2 rounded text-sm">
+                          <option value="Completed">Completed</option> <option value="Ongoing">Ongoing</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Short Description* (1-2 lines)</label>
+                    <textarea required rows="2" value={p_shortDesc} onChange={e=>setPShortDesc(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Description</label>
-                  <textarea required value={description} onChange={e => setDescription(e.target.value)} rows="4" className="w-full border p-2 rounded focus:outline-black"></textarea>
+
+                {/* Deep Dive */}
+                <div className="space-y-4 bg-gray-50 p-4 rounded border border-gray-100">
+                  <h3 className="font-bold text-gray-700">2. Description & Deep Dive</h3>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Detailed Description</label>
+                    <textarea rows="4" value={p_detailedDesc} onChange={e=>setPDetailedDesc(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Problem Statement</label>
+                      <textarea rows="3" value={p_problem} onChange={e=>setPProblem(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Solution Approach</label>
+                      <textarea rows="3" value={p_solution} onChange={e=>setPSolution(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Challenges Faced</label>
+                      <textarea rows="3" value={p_challenges} onChange={e=>setPChallenges(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Results / Metrics</label>
+                      <textarea rows="3" value={p_results} onChange={e=>setPResults(e.target.value)} className="w-full border p-2 rounded" placeholder="E.g., Increased speed by 40%"></textarea>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Company Logo (.jpg, .png)</label>
-                  <input type="file" accept="image/*" onChange={e => setLogoFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
-                  {logoUrl && !logoFile && <img src={logoUrl} alt="logo" className="mt-2 h-10 object-contain" />}
+
+                {/* Arrays & Tags */}
+                <div className="space-y-4 bg-gray-50 p-4 rounded border border-gray-100">
+                  <h3 className="font-bold text-gray-700">3. Tags & Features</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Tech Stack (Press Enter to add)</label>
+                      <input type="text" onKeyDown={e => addTag(e, p_techStack, setPTechStack)} placeholder="e.g. React, Node..." className="w-full border p-2 rounded mb-2" />
+                      <div className="flex flex-wrap gap-1">
+                        {p_techStack.map((t, i) => (
+                          <span key={i} className="bg-black text-white text-xs px-2 py-1 rounded flex items-center gap-1">
+                            {t} <FiX className="cursor-pointer" onClick={() => removeTag(i, p_techStack, setPTechStack)}/>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Key Features (Press Enter to add)</label>
+                      <input type="text" onKeyDown={e => addTag(e, p_keyFeatures, setPKeyFeatures)} placeholder="e.g. Real-time auth..." className="w-full border p-2 rounded mb-2" />
+                      <div className="flex flex-wrap gap-1">
+                        {p_keyFeatures.map((t, i) => (
+                          <span key={i} className="bg-gray-300 text-black text-xs px-2 py-1 rounded flex items-center gap-1">
+                            {t} <FiX className="cursor-pointer" onClick={() => removeTag(i, p_keyFeatures, setPKeyFeatures)}/>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Certificate (PDF)</label>
-                  <input type="file" accept="application/pdf" onChange={e => setCertFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
-                  {certUrl && !certFile && <a href={certUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-blue-600 underline">View current certificate</a>}
+
+                {/* Assets & Links */}
+                <div className="space-y-4 bg-gray-50 p-4 rounded border border-gray-100">
+                  <h3 className="font-bold text-gray-700">4. Assets & Links</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="col-span-2 flex items-center justify-between bg-white p-3 border rounded">
+                      <label className="text-sm font-semibold">Featured on Homepage?</label>
+                      <input type="checkbox" checked={p_featured} onChange={e=>setPFeatured(e.target.checked)} className="w-5 h-5 accent-black scale-125" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">GitHub Link</label>
+                      <input type="url" value={p_github} onChange={e=>setPGithub(e.target.value)} className="w-full border p-2 rounded" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Live Demo / Video URL</label>
+                      <input type="url" value={p_liveUrl} onChange={e=>setPLiveUrl(e.target.value)} placeholder="Live demo prioritised" className="w-full border p-2 rounded" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Main Cover Image*</label>
+                      <input type="file" accept="image/*" onChange={e=>setPImageFile(e.target.files[0])} className="w-full border p-2 rounded text-sm bg-white" />
+                      {p_imageUrl && !p_imageFile && <img src={p_imageUrl} alt="cover" className="h-12 mt-2 object-cover rounded" />}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Screenshots Gallery</label>
+                      <input type="file" multiple accept="image/*" onChange={e=>setPScreenshotFiles(Array.from(e.target.files))} className="w-full border p-2 rounded text-sm bg-white" />
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {p_screenshotUrls.map((url, i) => (
+                           <div key={i} className="relative group">
+                             <img src={url} alt="gallery" className="h-10 w-10 object-cover border rounded" />
+                             <div className="absolute top-0 right-0 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 cursor-pointer" onClick={() => removeScreenshot(i)}><FiX size={10}/></div>
+                           </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex gap-2 pt-2">
-                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
-                    {formLoading ? 'Saving...' : (editingId ? 'Update' : 'Add')}
+
+                <div className="flex gap-4 pt-4 border-t">
+                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-3 rounded font-bold hover:bg-gray-800 disabled:opacity-50 text-lg">
+                    {formLoading ? 'Saving Project...' : (p_editingId ? 'Update Masterpiece' : 'Publish Project')}
                   </button>
-                  {editingId && (
-                    <button type="button" onClick={resetForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">
-                      Cancel
-                    </button>
+                  {p_editingId && (
+                    <button type="button" onClick={resetProjForm} className="bg-gray-200 px-8 rounded font-bold hover:bg-gray-300">Cancel</button>
                   )}
                 </div>
               </form>
             </div>
 
-            <div className="lg:col-span-2">
-              <h2 className="text-xl font-bold mb-6">Existing Experiences</h2>
-              {loading ? (
-                <p>Loading...</p>
-              ) : (
-                <div className="space-y-4">
-                  {experiences.map(exp => (
-                    <div key={exp.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
-                      <div className="flex gap-4">
-                        {exp.logo && <img src={exp.logo} alt="logo" className="w-12 h-12 object-contain" />}
-                        <div>
-                          <h3 className="font-bold text-lg">{exp.role} at {exp.company}</h3>
-                          <p className="text-gray-500 text-sm font-semibold mb-2">{exp.period}</p>
-                          <p className="text-gray-700 text-sm whitespace-pre-wrap">{exp.description}</p>
-                          {exp.certificate_url && (
-                             <a href={exp.certificate_url} target="_blank" rel="noreferrer" className="inline-block mt-3 bg-gray-100 text-sm font-bold px-3 py-1 rounded">
-                               View PDF Cert
-                             </a>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => editExperience(exp)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 /></button>
-                        <button onClick={() => deleteExperience(exp.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 /></button>
-                      </div>
+            {/* PROJECTS LIST */}
+            <div className="lg:col-span-2 space-y-4">
+              <h2 className="text-2xl font-bold mb-6">Your Projects</h2>
+              {loading ? <p>Loading projects...</p> : projects.length === 0 ? <p className="text-gray-500 bg-white p-6 rounded border text-center">No projects published yet.</p> : null}
+              {projects.map((p) => (
+                 <div key={p.id} className="bg-white p-5 rounded-lg border flex gap-5 hover:border-black transition-colors group relative overflow-hidden">
+                    {p.featured && <div className="absolute top-0 right-0 bg-yellow-400 text-xs font-bold px-3 py-1 rounded-bl-lg">Featured</div>}
+                    {p.project_image ? (
+                       <img src={p.project_image} alt="Cover" className="w-32 h-24 object-cover rounded shadow-sm border" />
+                    ) : (
+                       <div className="w-32 h-24 bg-gray-100 flex items-center justify-center rounded border"><p className="text-xs text-gray-400">No Image</p></div>
+                    )}
+                    <div className="flex-1">
+                       <h3 className="text-xl font-bold text-gray-900 leading-tight">{p.title}</h3>
+                       <p className="text-xs font-semibold text-gray-500 mb-2">{p.category} • {p.status}</p>
+                       <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">{p.short_description}</p>
+                       <div className="mt-3 flex gap-2">
+                         <button onClick={() => editProject(p)} className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-sm font-bold rounded hover:bg-gray-200"><FiEdit2 size={14}/> Edit</button>
+                         <button onClick={() => deleteProject(p.id)} className="flex items-center gap-1 px-3 py-1 bg-red-100 text-red-600 text-sm font-bold rounded hover:bg-red-200"><FiTrash2 size={14}/> Delete</button>
+                       </div>
                     </div>
-                  ))}
-                  {experiences.length === 0 && <p className="text-gray-500">No experiences found. Add some!</p>}
-                </div>
-              )}
+                 </div>
+              ))}
             </div>
-          </div>
-        )}
-
-        {/* PROJECTS TAB (Coming Soon) */}
-        {activeTab === 'projects' && (
-          <div className="bg-white p-10 rounded-lg shadow-sm border border-gray-200 text-center">
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">Projects Dashboard</h2>
-            <p className="text-gray-500">The projects admin section will be implemented soon!</p>
           </div>
         )}
       </div>
