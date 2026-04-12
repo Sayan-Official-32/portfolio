@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { HiOutlineMenu, HiX } from "react-icons/hi";
 import { TbDownload } from "react-icons/tb";
 import styled from "styled-components";
+import { supabase } from "../utils/supabase";
 
 // NEW: Animated Resume Button (as per your final code/style)
 const ResumeButton = ({ onClick, className }) => (
@@ -105,6 +106,16 @@ const StyledWrapper = styled.div`
 export default function Navbar() {
   const [hasShadow, setHasShadow] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [resumeUrl, setResumeUrl] = useState('/assets/resume/resume.pdf'); // fallback to local
+
+  // Fetch dynamic resume URL from Supabase
+  useEffect(() => {
+    const fetchResumeUrl = async () => {
+      const { data } = await supabase.from('site_settings').select('resume_url').eq('id', 1).single();
+      if (data?.resume_url) setResumeUrl(data.resume_url);
+    };
+    fetchResumeUrl();
+  }, []);
 
   // Add Navbar shadow on scroll
   useEffect(() => {
@@ -127,11 +138,12 @@ export default function Navbar() {
     setIsOpen(false);
   };
 
-  // Resume PDF download handler
+  // Resume PDF download handler — uses dynamic URL from Supabase
   const handleDownload = () => {
     const link = document.createElement("a");
-    link.href = "/assets/resume/resume.pdf";
+    link.href = resumeUrl;
     link.download = "Sayan-Paul-Resume.pdf";
+    link.target = "_blank";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

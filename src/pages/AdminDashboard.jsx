@@ -55,6 +55,10 @@ export default function AdminDashboard() {
   const [c_imageFile, setCImageFile] = useState(null);
   const [c_imageUrl, setCImageUrl] = useState('');
 
+  // ================= RESUME STATE =================
+  const [resumeUrl, setResumeUrl] = useState('');
+  const [resumeFile, setResumeFile] = useState(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -71,8 +75,13 @@ export default function AdminDashboard() {
 
   const fetchData = async () => {
     setLoading(true);
-    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications()]);
+    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchResume()]);
     setLoading(false);
+  };
+
+  const fetchResume = async () => {
+    const { data } = await supabase.from('site_settings').select('resume_url').eq('id', 1).single();
+    if (data?.resume_url) setResumeUrl(data.resume_url);
   };
 
   const fetchExperiences = async () => {
@@ -250,6 +259,29 @@ export default function AdminDashboard() {
     }
   };
 
+  // ================= RESUME HANDLER =================
+  const handleResumeUpload = async (e) => {
+    e.preventDefault();
+    if (!resumeFile) return;
+    setFormLoading(true);
+    try {
+      const fileExt = resumeFile.name.split('.').pop();
+      const fileName = `resume_${Date.now()}.${fileExt}`;
+      const { error: uploadError } = await supabase.storage.from('resume').upload(fileName, resumeFile, { upsert: true });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from('resume').getPublicUrl(fileName);
+      const newUrl = data.publicUrl;
+      await supabase.from('site_settings').upsert({ id: 1, resume_url: newUrl, updated_at: new Date().toISOString() });
+      setResumeUrl(newUrl);
+      setResumeFile(null);
+      alert('Resume uploaded successfully! The Navbar button now points to the new file.');
+    } catch(err) {
+      alert(`Upload Failed! ${err.message}\nDid you run database/setup_settings.sql?`);
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
   // Tag Add Helpers
   const addTag = (e, state, setter) => {
     if (e.key === 'Enter') {
@@ -291,6 +323,9 @@ export default function AdminDashboard() {
           </button>
           <button onClick={() => setActiveTab('certifications')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'certifications' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Certifications
+          </button>
+          <button onClick={() => setActiveTab('resume')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'resume' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+            Manage Resume
           </button>
         </div>
 
@@ -608,6 +643,56 @@ export default function AdminDashboard() {
                   {certifications.length === 0 && <p className="text-gray-500">No certifications found. Add some!</p>}
                 </div>
               )}
+            </div>
+          </div>
+        )}
+        {/* RESUME TAB */}
+        {activeTab === 'resume' && (
+          <div className="max-w-2xl">
+            <div className="bg-white p-8 rounded-lg shadow-sm border border-gray-200">
+              <h2 className="text-2xl font-bold mb-2">Manage Resume</h2>
+              <p className="text-gray-500 text-sm mb-6">Upload a new PDF here. The Navbar Resume button will instantly update to download the new file.</p>
+
+              {/* Current Resume */}
+              <div className="mb-8 p-4 bg-gray-50 rounded-lg border">
+                <h3 className="font-bold text-sm text-gray-600 mb-2 uppercase tracking-wider">Currently Live</h3>
+                {resumeUrl ? (
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1">
+                      <p className="text-sm text-gray-700 break-all font-mono">{resumeUrl}</p>
+                    </div>
+                    <a href={resumeUrl} target="_blank" rel="noreferrer" className="shrink-0 bg-black text-white px-4 py-2 rounded font-bold text-sm hover:bg-gray-800">
+                      View PDF
+                    </a>
+                  </div>
+                ) : (
+                  <p className="text-gray-400 italic text-sm">No resume uploaded yet. Upload one below!</p>
+                )}
+              </div>
+
+              {/* Upload New Resume */}
+              <form onSubmit={handleResumeUpload} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold mb-2">Upload New Resume (PDF)</label>
+                  <input
+                    type="file"
+                    accept="application/pdf"
+                    required
+                    onChange={e => setResumeFile(e.target.files[0])}
+                    className="w-full border-2 border-dashed border-gray-300 p-4 rounded-lg text-sm hover:border-black transition-colors cursor-pointer"
+                  />
+                  {resumeFile && (
+                    <p className="mt-2 text-sm text-green-600 font-semibold">✓ Selected: {resumeFile.name}</p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={formLoading || !resumeFile}
+                  className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 disabled:opacity-50 transition-colors"
+                >
+                  {formLoading ? 'Uploading...' : 'Upload & Go Live'}
+                </button>
+              </form>
             </div>
           </div>
         )}
