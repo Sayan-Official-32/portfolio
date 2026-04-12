@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FaJs, FaNodeJs, FaPython, FaDatabase, FaJava } from "react-icons/fa";
 import { BiLogoPostgresql } from "react-icons/bi";
 import { RiNextjsFill, RiTailwindCssFill } from "react-icons/ri";
 import { CgFigma } from "react-icons/cg";
 import { SiC, SiMysql } from "react-icons/si";
+import { supabase } from "../utils/supabase";
 
 export default function Skills() {
   const [skills] = useState([
@@ -21,44 +22,24 @@ export default function Skills() {
   ]);
 
 
-  const [experiences] = useState([
-    {
-      id: 1,
-      company: "Gameonix",
-      role: "Wbe Backend Developer",
-      period: "Oct 2025 - Dec 2025",
-      description:
-        "Worked as a Web Backend Developer at Gameonix, designing and implementing scalable server-side architecture for web applications. Built RESTful APIs, optimized database queries, ensured security and performance, and collaborated with cross-functional teams to deliver reliable features and seamless user experiences.",
-      logo: "/assets/experience-logo/gameonix.jpg",
-    },
-    {
-      id: 2,
-      company: "EcoShudhra",
-      role: "Frontend Developer",
-      period: "Sep 2025 - Nov 2025",
-      description:
-        "Selected for the role of Frontend Developer at EcoShudhra after a thorough evaluation process. Demonstrated strong skills in web technologies and teamwork. Prepared to join the team and participate in orientation, contributing to real-world projects under professional supervision.",
-      logo: "/assets/experience-logo/ecoshudhra.jpeg",
-    },
-    {
-      id: 3,
-      company: "AICTE",
-      role: "AI & ML Training and Internship Program",
-      period: "May 2024 - July 2024",
-      description:
-        "Successfully completed the AICTE-approved Artificial Intelligence & Machine Learning program, gaining hands-on experience with Python, machine learning algorithms, deep learning concepts, and real-world projects. Developed practical skills in data analysis, model deployment, and AI problem-solving.",
-      logo: "/assets/experience-logo/AICTE.png",
-    },
-    {
-      id: 4,
-      company: "Corizo",
-      role: "Artificial Intelligence Training and Internship Program",
-      period: "Feb 2024 - Mar 2024",
-      description:
-        "Successfully completed a two-month Artificial Intelligence training and internship program with Corizo EdTech, covering Python, Machine Learning, Deep Learning, and real-world AI projects. Demonstrated skills in data analysis, model building, and teamwork through hands-on industry projects and expert-led sessions.",
-      logo: "/assets/experience-logo/corizo.png",
-    },
-  ]);
+  const [experiences, setExperiences] = useState([]);
+
+  useEffect(() => {
+    fetchExperiences();
+  }, []);
+
+  const fetchExperiences = async () => {
+    const { data, error } = await supabase
+      .from("experiences")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Error fetching experiences:", error);
+    } else if (data) {
+      setExperiences(data);
+    }
+  };
 
   return (
     <div className="mt-3 lg:mt-16" id="skills">
@@ -133,9 +114,19 @@ export default function Skills() {
                   {exp.period}
                 </span>
               </div>
-              <p className="text-[#D4D4D8] mt-6 text-sm/6 lg:text-base font-light">
+              <p className="text-[#D4D4D8] mt-6 text-sm/6 lg:text-base font-light whitespace-pre-wrap">
                 {exp.description}
               </p>
+              {exp.certificate_url && (
+                <a 
+                  href={exp.certificate_url} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="mt-6 inline-block bg-white text-black font-bold py-2 px-6 rounded-md hover:scale-105 transition-all outline outline-white hover:bg-black hover:text-white"
+                >
+                  View Certificate
+                </a>
+              )}
             </motion.div>
           ))}
         </div>
