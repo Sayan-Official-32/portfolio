@@ -230,33 +230,78 @@ export default function AdminDashboard() {
         {/* EXPERIENCE TAB */}
         {activeTab === 'experience' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-            {/* Same experience form as before (condensed) */}
-            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border h-fit">
-              <h2 className="text-xl font-bold mb-4">{editingId ? 'Edit Experience' : 'Add Experience'}</h2>
+            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
+              <h2 className="text-xl font-bold mb-6">{editingId ? 'Edit Experience' : 'Add Experience'}</h2>
               <form onSubmit={handleExpSubmit} className="space-y-4">
-                <input required type="text" placeholder="Company" value={company} onChange={e => setCompany(e.target.value)} className="w-full border p-2 rounded" />
-                <input required type="text" placeholder="Role" value={role} onChange={e => setRole(e.target.value)} className="w-full border p-2 rounded" />
-                <input required type="text" placeholder="Period" value={period} onChange={e => setPeriod(e.target.value)} className="w-full border p-2 rounded" />
-                <textarea required placeholder="Description" value={description} onChange={e => setDescription(e.target.value)} rows="4" className="w-full border p-2 rounded"></textarea>
-                <div className="text-sm">Logo: <input type="file" accept="image/*" onChange={e => setLogoFile(e.target.files[0])} /> {logoUrl && !logoFile && <img src={logoUrl} alt="l" className="h-8 mt-1"/>}</div>
-                <div className="text-sm">PDF Cert: <input type="file" accept="application/pdf" onChange={e => setCertFile(e.target.files[0])} /> {certUrl && !certFile && <span className="text-blue-500 block">Uploaded</span>}</div>
-                <div className="flex gap-2">
-                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold">{formLoading ? 'Saving...' : 'Save'}</button>
-                  {editingId && <button type="button" onClick={resetExpForm} className="bg-gray-200 px-4 rounded font-bold">Cancel</button>}
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Company</label>
+                  <input required type="text" value={company} onChange={e => setCompany(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Role</label>
+                  <input required type="text" value={role} onChange={e => setRole(e.target.value)} className="w-full border p-2 rounded focus:outline-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Period</label>
+                  <input required type="text" value={period} onChange={e => setPeriod(e.target.value)} className="w-full border p-2 rounded focus:outline-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Description</label>
+                  <textarea required value={description} onChange={e => setDescription(e.target.value)} rows="4" className="w-full border p-2 rounded focus:outline-black"></textarea>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Company Logo (.jpg, .png)</label>
+                  <input type="file" accept="image/*" onChange={e => setLogoFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                  {logoUrl && !logoFile && <img src={logoUrl} alt="logo" className="mt-2 h-10 object-contain" />}
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Certificate (PDF)</label>
+                  <input type="file" accept="application/pdf" onChange={e => setCertFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                  {certUrl && !certFile && <a href={certUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-blue-600 underline">View current certificate</a>}
+                </div>
+                <div className="flex gap-2 pt-2">
+                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                    {formLoading ? 'Saving...' : (editingId ? 'Update' : 'Add')}
+                  </button>
+                  {editingId && (
+                    <button type="button" onClick={resetExpForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">
+                      Cancel
+                    </button>
+                  )}
                 </div>
               </form>
             </div>
-            {/* Experience List */}
-            <div className="lg:col-span-2 space-y-4">
-              {experiences.map(exp => (
-                <div key={exp.id} className="bg-white p-4 rounded border flex justify-between">
-                  <div><h3 className="font-bold">{exp.role} @ {exp.company} ({exp.period})</h3></div>
-                  <div className="flex gap-2">
-                    <button onClick={() => editExperience(exp)} className="p-2 bg-gray-100 rounded text-gray-700 hover:bg-gray-200"><FiEdit2 /></button>
-                    <button onClick={() => deleteExperience(exp.id)} className="p-2 bg-red-100 text-red-600 rounded"><FiTrash2 /></button>
-                  </div>
+
+            <div className="lg:col-span-2">
+              <h2 className="text-xl font-bold mb-6">Existing Experiences</h2>
+              {loading ? (
+                <p>Loading...</p>
+              ) : (
+                <div className="space-y-4">
+                  {experiences.map(exp => (
+                    <div key={exp.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
+                      <div className="flex gap-4">
+                        {exp.logo && <img src={exp.logo} alt="logo" className="w-12 h-12 object-contain" />}
+                        <div>
+                          <h3 className="font-bold text-lg">{exp.role} at {exp.company}</h3>
+                          <p className="text-gray-500 text-sm font-semibold mb-2">{exp.period}</p>
+                          <p className="text-gray-700 text-sm whitespace-pre-wrap">{exp.description}</p>
+                          {exp.certificate_url && (
+                             <a href={exp.certificate_url} target="_blank" rel="noreferrer" className="inline-block mt-3 bg-gray-100 text-sm font-bold px-3 py-1 rounded">
+                               View PDF Cert
+                             </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => editExperience(exp)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 /></button>
+                        <button onClick={() => deleteExperience(exp.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 /></button>
+                      </div>
+                    </div>
+                  ))}
+                  {experiences.length === 0 && <p className="text-gray-500">No experiences found. Add some!</p>}
                 </div>
-              ))}
+              )}
             </div>
           </div>
         )}
