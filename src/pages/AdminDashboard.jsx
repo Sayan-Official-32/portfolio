@@ -52,8 +52,8 @@ export default function AdminDashboard() {
   const [c_issueDate, setCIssueDate] = useState('');
   const [c_description, setCDescription] = useState('');
   const [c_credentialUrl, setCCredentialUrl] = useState('');
-  const [c_imageFile, setCImageFile] = useState(null);
-  const [c_imageUrl, setCImageUrl] = useState('');
+  const [c_pdfFile, setCPdfFile] = useState(null);
+  const [c_pdfUrl, setCPdfUrl] = useState('');
 
   // ================= RESUME STATE =================
   const [resumeUrl, setResumeUrl] = useState('');
@@ -215,13 +215,13 @@ export default function AdminDashboard() {
   // ================= CERTIFICATION HANDLERS =================
   const resetCertForm = () => {
     setCEditingId(null); setCTitle(''); setCIssuer(''); setCIssueDate(''); setCDescription(''); setCCredentialUrl('');
-    setCImageFile(null); setCImageUrl('');
+    setCPdfFile(null); setCPdfUrl('');
   };
 
   const editCertification = (cert) => {
     setCEditingId(cert.id); setCTitle(cert.title); setCIssuer(cert.issuer); setCIssueDate(cert.issue_date || ''); 
     setCDescription(cert.description); setCCredentialUrl(cert.credential_url || '');
-    setCImageUrl(cert.image_url || ''); setCImageFile(null);
+    setCPdfUrl(cert.image_url || ''); setCPdfFile(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -235,9 +235,9 @@ export default function AdminDashboard() {
     e.preventDefault();
     setFormLoading(true);
     try {
-      let uploadedImage = c_imageUrl;
-      if (c_imageFile) {
-        uploadedImage = await uploadFile(c_imageFile, 'cert_assets');
+      let uploadedPdf = c_pdfUrl;
+      if (c_pdfFile) {
+        uploadedPdf = await uploadFile(c_pdfFile, 'cert_assets');
       }
 
       const payload = { 
@@ -246,7 +246,7 @@ export default function AdminDashboard() {
         issue_date: c_issueDate || null,
         description: c_description, 
         credential_url: c_credentialUrl,
-        image_url: uploadedImage 
+        image_url: uploadedPdf 
       };
       
       if (c_editingId) await supabase.from('certifications').update(payload).eq('id', c_editingId);
@@ -594,9 +594,9 @@ export default function AdminDashboard() {
                   <input type="text" value={c_credentialUrl} onChange={e => setCCredentialUrl(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1">Certificate Image</label>
-                  <input type="file" accept="image/*" onChange={e => setCImageFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
-                  {c_imageUrl && !c_imageFile && <img src={c_imageUrl} alt="cert" className="mt-2 h-16 object-contain border rounded" />}
+                  <label className="block text-sm font-semibold mb-1">Certificate (PDF)</label>
+                  <input type="file" accept="application/pdf" onChange={e => setCPdfFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                  {c_pdfUrl && !c_pdfFile && <a href={c_pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-blue-600 underline">View current PDF</a>}
                 </div>
                 <div>
                   <label className="block text-sm font-semibold mb-1">Description</label>
@@ -623,7 +623,13 @@ export default function AdminDashboard() {
                 <div className="space-y-4">
                   {certifications.map(cert => (
                     <div key={cert.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
-                      {cert.image_url && <img src={cert.image_url} alt="cert" className="w-20 h-20 object-cover rounded border" />}
+                      {cert.image_url ? (
+                        <a href={cert.image_url} target="_blank" rel="noreferrer" className="shrink-0 bg-gray-100 text-sm font-bold px-3 py-1 rounded hover:bg-gray-200">
+                          View PDF
+                        </a>
+                      ) : (
+                        <div className="w-16 h-16 bg-gray-50 border rounded shrink-0 flex items-center justify-center text-xs text-gray-400">No PDF</div>
+                      )}
                       <div className="flex-1">
                         <h3 className="font-bold text-lg">{cert.title}</h3>
                         <p className="text-gray-500 text-sm font-semibold mb-2">{cert.issuer} {cert.issue_date && `• ${cert.issue_date}`}</p>
