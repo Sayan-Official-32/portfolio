@@ -50,6 +50,7 @@ export default function AdminDashboard() {
   const [s_name, setSName] = useState('');
   const [s_iconFile, setSIconFile] = useState(null);
   const [s_iconUrl, setSIconUrl] = useState('');
+  const [s_error, setSError] = useState('');
 
   // ================= CERTIFICATION FORM STATE =================
   const [certifications, setCertifications] = useState([]);
@@ -273,7 +274,7 @@ export default function AdminDashboard() {
 
   // ================= SKILL HANDLERS =================
   const resetSkillForm = () => {
-    setSEditingId(null); setSName(''); setSIconFile(null); setSIconUrl('');
+    setSEditingId(null); setSName(''); setSIconFile(null); setSIconUrl(''); setSError('');
   };
 
   const editSkill = (skill) => {
@@ -290,28 +291,13 @@ export default function AdminDashboard() {
   const handleSkillSubmit = async (e) => {
     e.preventDefault();
     setFormLoading(true);
+    setSError('');
     try {
       let uploadedIconUrl = s_iconUrl;
       if (s_iconFile) {
         uploadedIconUrl = await uploadFile(s_iconFile, 'skill_icons');
       }
-      
-      if (!uploadedIconUrl && !s_iconFile) {
-        // Auto-generate using Simple Icons (transparent background, solid black)
-        let slug = s_name.toLowerCase().trim()
-          .replace(/\s+/g, "")
-          .replace(/\./g, "dot"); // "Node.js" -> "nodedotjs"
-          
-        if (slug === 'c++') slug = 'cplusplus';
-        if (slug === 'c#') slug = 'csharp';
-        if (slug === 'cprog' || slug === 'cprogramming') slug = 'c';
-        // Note: Simple Icons uses strict slugs. e.g. "tailwindcss", "postgresql"
-        if (slug === 'tailwind') slug = 'tailwindcss';
-        if (slug === 'postgres') slug = 'postgresql';
-
-        // Append /000000 to cast the transparent SVG into solid black 
-        uploadedIconUrl = `https://cdn.simpleicons.org/${slug}/000000`;
-      }
+      if (!uploadedIconUrl && !s_iconFile && !s_editingId) throw new Error('An icon image is required to display your skill.');
 
       const payload = { 
         name: s_name, 
@@ -323,7 +309,7 @@ export default function AdminDashboard() {
       
       resetSkillForm(); fetchSkills();
     } catch(err) {
-      alert(`Error! ${err.message}`);
+      setSError(err.message);
     } finally {
       setFormLoading(false);
     }
@@ -731,13 +717,17 @@ export default function AdminDashboard() {
             <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
               <h2 className="text-xl font-bold mb-6">{s_editingId ? 'Edit Skill' : 'Add Skill'}</h2>
               <form onSubmit={handleSkillSubmit} className="space-y-4">
+                {s_error && (
+                  <div className="bg-red-50 text-red-600 p-3 rounded border border-red-200 text-sm font-semibold">
+                    {s_error}
+                  </div>
+                )}
                 <div>
                   <label className="block text-sm font-semibold mb-1">Skill Name</label>
                   <input required type="text" value={s_name} onChange={e => setSName(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1">Icon Image (Optional)</label>
-                  <p className="text-xs text-gray-500 mb-2">Leave blank to automatically auto-fetch the icon by name!</p>
+                  <label className="block text-sm font-semibold mb-1">Icon Image (PNG/SVG/JPG)</label>
                   <input type="file" accept="image/*" onChange={e => setSIconFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
                   {s_iconUrl && !s_iconFile && <img src={s_iconUrl} alt="icon" className="mt-2 h-10 object-contain bg-gray-100 p-1 rounded" />}
                 </div>
