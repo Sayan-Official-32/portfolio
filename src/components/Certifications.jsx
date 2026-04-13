@@ -11,6 +11,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/b
 
 export default function Certifications() {
   const [certifications, setCertifications] = useState([]);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     fetchCertifications();
@@ -43,7 +44,7 @@ export default function Certifications() {
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {certifications.map((cert, index) => (
+        {(showAll ? certifications : certifications.slice(0, 6)).map((cert, index) => (
           <motion.div
             key={cert.id}
             className="p-6 border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col h-full"
@@ -91,6 +92,17 @@ export default function Certifications() {
         {certifications.length === 0 && (
           <div className="col-span-full">
             <p className="text-gray-500 text-center italic mt-4">Certifications rolling in soon.</p>
+          </div>
+        )}
+
+        {certifications.length > 6 && (
+          <div className="col-span-full flex justify-center mt-6">
+            <button
+              onClick={() => setShowAll(!showAll)}
+              className="bg-black text-white px-6 py-3 rounded-md font-bold hover:bg-gray-800 transition-colors"
+            >
+              {showAll ? "Show Less" : "Show More ..."}
+            </button>
           </div>
         )}
       </div>

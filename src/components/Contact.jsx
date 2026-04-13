@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { BiLogoGmail } from 'react-icons/bi';
 import { BsGithub } from 'react-icons/bs';
@@ -10,6 +10,31 @@ import { SiX } from "react-icons/si";
 export default function Contact() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
+  const [result, setResult] = useState("");
+
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    setResult("Sending....");
+    const formData = new FormData(event.target);
+
+    formData.append("access_key", "60eef169-b935-4579-95c1-e07eee8d0b6b");
+
+    const response = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      setResult("Message Sent Successfully!");
+      event.target.reset();
+      setTimeout(() => setResult(""), 5000);
+    } else {
+      console.log("Error", data);
+      setResult("Error submitting form");
+    }
+  };
 
   // Array of social media data
   const socialLinks = [
@@ -46,10 +71,8 @@ export default function Contact() {
         >
           <form
             className="w-full space-y-3 lg:space-y-5"
-            action="https://api.web3forms.com/submit"
-            method="POST"
+            onSubmit={onSubmit}
           >
-            <input type="hidden" name="access_key" value="60eef169-b935-4579-95c1-e07eee8d0b6b" />
 
             <input
               className="border-2 px-5 py-3 border-black rounded placeholder:text-[#71717A] text-sm w-full"
@@ -92,7 +115,7 @@ export default function Contact() {
                 type="submit"
                 className="bg-black text-white px-3 py-2 rounded flex items-center justify-center gap-x-3 font-medium w-[40%] hover:shadow-lg"
               >
-                Get In Touch
+                {result === "Sending...." ? "Sending..." : "Get In Touch"}
               </motion.button>
 
                 <div className="flex justify-evenly items-center w-[60%]">
@@ -111,6 +134,9 @@ export default function Contact() {
                   ))}
                 </div>
             </motion.div>
+            {result && result !== "Sending...." && (
+              <p className="text-sm font-semibold text-green-600">{result}</p>
+            )}
           </form>
         </motion.div>
 
@@ -147,7 +173,7 @@ export default function Contact() {
               <span className='border-2 transition-all border-transparent group-hover:border-black rounded-full p-[5px]'>
                 <FaPhone className="w-3 h-3 lg:w-4 lg:h-4" />
               </span>
-              +91 XXXXXXXX27
+              +91 9134336227
             </motion.a>
           </div>
         </motion.div>

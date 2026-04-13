@@ -44,6 +44,13 @@ export default function AdminDashboard() {
 
   const [formLoading, setFormLoading] = useState(false);
   
+  // ================= SKILLS FORM STATE =================
+  const [skills, setSkills] = useState([]);
+  const [s_editingId, setSEditingId] = useState(null);
+  const [s_name, setSName] = useState('');
+  const [s_iconFile, setSIconFile] = useState(null);
+  const [s_iconUrl, setSIconUrl] = useState('');
+
   // ================= CERTIFICATION FORM STATE =================
   const [certifications, setCertifications] = useState([]);
   const [c_editingId, setCEditingId] = useState(null);
@@ -75,8 +82,13 @@ export default function AdminDashboard() {
 
   const fetchData = async () => {
     setLoading(true);
-    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchResume()]);
+    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchSkills(), fetchResume()]);
     setLoading(false);
+  };
+
+  const fetchSkills = async () => {
+    let { data, error } = await supabase.from('skills').select('*').order('created_at', { ascending: false });
+    if (!error) setSkills(data);
   };
 
   const fetchResume = async () => {
@@ -259,6 +271,64 @@ export default function AdminDashboard() {
     }
   };
 
+  // ================= SKILL HANDLERS =================
+  const resetSkillForm = () => {
+    setSEditingId(null); setSName(''); setSIconFile(null); setSIconUrl('');
+  };
+
+  const editSkill = (skill) => {
+    setSEditingId(skill.id); setSName(skill.name); setSIconUrl(skill.icon_url); setSIconFile(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteSkill = async (id) => {
+    if(!window.confirm("Are you sure?")) return;
+    await supabase.from('skills').delete().eq('id', id);
+    fetchSkills();
+  };
+
+  const handleSkillSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      let uploadedIconUrl = s_iconUrl;
+      if (s_iconFile) {
+        uploadedIconUrl = await uploadFile(s_iconFile, 'skill_icons');
+      }
+      
+      if (!uploadedIconUrl && !s_iconFile) {
+        // Auto-generate using Simple Icons (transparent background, solid black)
+        let slug = s_name.toLowerCase().trim()
+          .replace(/\s+/g, "")
+          .replace(/\./g, "dot"); // "Node.js" -> "nodedotjs"
+          
+        if (slug === 'c++') slug = 'cplusplus';
+        if (slug === 'c#') slug = 'csharp';
+        if (slug === 'cprog' || slug === 'cprogramming') slug = 'c';
+        // Note: Simple Icons uses strict slugs. e.g. "tailwindcss", "postgresql"
+        if (slug === 'tailwind') slug = 'tailwindcss';
+        if (slug === 'postgres') slug = 'postgresql';
+
+        // Append /000000 to cast the transparent SVG into solid black 
+        uploadedIconUrl = `https://cdn.simpleicons.org/${slug}/000000`;
+      }
+
+      const payload = { 
+        name: s_name, 
+        icon_url: uploadedIconUrl 
+      };
+      
+      if (s_editingId) await supabase.from('skills').update(payload).eq('id', s_editingId);
+      else await supabase.from('skills').insert(payload);
+      
+      resetSkillForm(); fetchSkills();
+    } catch(err) {
+      alert(`Error! ${err.message}`);
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
   // ================= RESUME HANDLER =================
   const handleResumeUpload = async (e) => {
     e.preventDefault();
@@ -323,6 +393,9 @@ export default function AdminDashboard() {
           </button>
           <button onClick={() => setActiveTab('certifications')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'certifications' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Certifications
+          </button>
+          <button onClick={() => setActiveTab('skills')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'skills' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+            Manage Skills
           </button>
           <button onClick={() => setActiveTab('resume')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'resume' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Resume
@@ -652,6 +725,64 @@ export default function AdminDashboard() {
             </div>
           </div>
         )}
+        {/* SKILLS TAB */}
+        {activeTab === 'skills' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
+              <h2 className="text-xl font-bold mb-6">{s_editingId ? 'Edit Skill' : 'Add Skill'}</h2>
+              <form onSubmit={handleSkillSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Skill Name</label>
+                  <input required type="text" value={s_name} onChange={e => setSName(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Icon Image (Optional)</label>
+                  <p className="text-xs text-gray-500 mb-2">Leave blank to automatically auto-fetch the icon by name!</p>
+                  <input type="file" accept="image/*" onChange={e => setSIconFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                  {s_iconUrl && !s_iconFile && <img src={s_iconUrl} alt="icon" className="mt-2 h-10 object-contain bg-gray-100 p-1 rounded" />}
+                </div>
+                <div className="flex gap-2 pt-2">
+                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                    {formLoading ? 'Saving...' : (s_editingId ? 'Update' : 'Add')}
+                  </button>
+                  {s_editingId && (
+                    <button type="button" onClick={resetSkillForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            <div className="lg:col-span-2">
+              <h2 className="text-xl font-bold mb-6">Existing Skills</h2>
+              {loading ? (
+                <p>Loading...</p>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {skills.map(skill => (
+                    <div key={skill.id} className="bg-white p-4 rounded-lg border border-gray-200 flex items-center gap-4">
+                      {skill.icon_url ? (
+                        <img src={skill.icon_url} alt={skill.name} className="w-10 h-10 object-contain shrink-0" />
+                      ) : (
+                        <div className="w-10 h-10 bg-gray-50 border rounded shrink-0" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-md truncate">{skill.name}</h3>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button onClick={() => editSkill(skill)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14}/></button>
+                        <button onClick={() => deleteSkill(skill.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14}/></button>
+                      </div>
+                    </div>
+                  ))}
+                  {skills.length === 0 && <p className="text-gray-500 col-span-3">No skills found. Add some!</p>}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* RESUME TAB */}
         {activeTab === 'resume' && (
           <div className="max-w-2xl">

@@ -13,6 +13,7 @@ import CustomCursor from './utils/CursorAnimation'
 import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
 import NotFound from './pages/NotFound'
+import SkillDetail from './pages/SkillDetail'
 
 function Portfolio() {
   return (
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/" element={<Portfolio />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/skill/:skillName" element={<SkillDetail />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>

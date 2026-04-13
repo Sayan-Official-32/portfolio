@@ -18,8 +18,8 @@ export default function Home() {
   ];
 
   return (
-    <div className="mt-20" id="home">
-      <div className="flex justify-between py-10 items-center px-5 lg:px-28 lg:flex-row flex-col-reverse">
+    <div className="mt-20 min-h-[calc(100vh-80px)] flex items-center justify-center lg:mb-24 mb-12" id="home">
+      <div className="flex justify-between py-10 items-center px-5 lg:px-28 lg:flex-row flex-col-reverse w-full">
 
         {/* Left Side Text Section */}
         <motion.div
@@ -113,7 +113,18 @@ export default function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: "easeInOut" }}
         >
-          <img className="h-full w-full" src="\assets\large-pic\hero-vector.png" alt="Hero Vector" />
+          <div className="relative inline-block w-full h-full max-w-full">
+            <img className="w-full h-auto" src="\assets\large-pic\hero-vector.png" alt="Hero Vector" />
+            
+            {/* 1. Realistic Volumetric Conic Light Beam casting down to the desk */}
+            <div 
+              className="absolute top-[23.5%] left-[26.0%] h-[45%] w-[45%] bg-gradient-to-b from-yellow-100/40 via-white/20 to-transparent blur-[12px] animate-flicker pointer-events-none origin-top -translate-x-1/2 z-10"
+              style={{ clipPath: "polygon(40% 0, 60% 0, 100% 100%, 0 100%)" }}
+            ></div>
+
+            {/* 2. Soft Ambient Glow around the lampshade opening */}
+            <div className="absolute top-[23%] left-[26.0%] w-[10%] h-[8%] bg-white/60 blur-[900px] rounded-full animate-flicker pointer-events-none -translate-x-1/2 z-0"></div>
+          </div>
         </motion.div>
       </div>
     </div>
