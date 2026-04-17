@@ -6,7 +6,7 @@ export default function Footer() {
       <img className='invert h-5 lg:h-9' src="\assets\name\favicon.png" alt="" />
 
       <div className='text-white lg:font-semibold lg:text-sm font-normal text-[10px] text-right lg:space-y-3'>
-        <p>@ 2025 Personal Portfolio</p>
+        <p>@ 2026 Personal Portfolio</p>
         <p className="flex items-center gap-2">
           Made by –
           <img
