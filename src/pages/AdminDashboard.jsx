@@ -1083,27 +1083,101 @@ export default function AdminDashboard() {
                   </form>
                 </div>
                 <div className="lg:col-span-2">
-                  <h2 className="text-xl font-bold mb-6">All Folders ({lib_folders.length})</h2>
-                  <div className="space-y-3">
-                    {lib_folders.map(folder => (
-                      <div key={folder.id} className="bg-white p-4 rounded-lg border flex items-center justify-between hover:border-black transition-colors">
-                        <div>
-                          <h3 className="font-bold">{folder.name}</h3>
-                          <p className="text-gray-500 text-sm">
-                            {folder.parent_folder_id
-                              ? `Inside: ${lib_folders.find(f => f.id === folder.parent_folder_id)?.name || 'Unknown'}`
-                              : 'Root folder'}
-                            {' · '}{lib_books.filter(b => b.folder_id === folder.id).length} book(s)
-                          </p>
-                        </div>
-                        <div className="flex gap-2">
-                          <button onClick={() => editFolder(folder)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14} /></button>
-                          <button onClick={() => deleteFolder(folder.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14} /></button>
-                        </div>
-                      </div>
-                    ))}
-                    {lib_folders.length === 0 && <p className="text-gray-500 bg-white p-6 rounded border text-center">No folders yet. Create one to organise your books.</p>}
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-bold">Folder Tree ({lib_folders.length})</h2>
+                    {lib_books.length > 0 && (
+                      <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full font-medium">
+                        {lib_books.length} total book{lib_books.length !== 1 ? 's' : ''}
+                      </span>
+                    )}
                   </div>
+                  {lib_folders.length === 0 ? (
+                    <div className="bg-white border rounded-xl p-10 text-center">
+                      <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+                          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                        </svg>
+                      </div>
+                      <p className="text-gray-600 text-sm font-semibold">No folders yet</p>
+                      <p className="text-gray-400 text-xs mt-1">Create your first folder using the form on the left.</p>
+                    </div>
+                  ) : (
+                    <div className="bg-white border rounded-xl overflow-hidden shadow-sm">
+                      {/* Table header */}
+                      <div className="flex items-center justify-between px-4 py-2.5 bg-gray-50 border-b">
+                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Folder</span>
+                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</span>
+                      </div>
+                      {/* Recursive tree rows */}
+                      <div className="divide-y">
+                        {(() => {
+                          // Recursively count books in a folder + all descendants
+                          const getTotal = (id) => {
+                            const direct = lib_books.filter(b => b.folder_id === id).length;
+                            const kids = lib_folders.filter(f => f.parent_folder_id === id);
+                            return direct + kids.reduce((s, c) => s + getTotal(c.id), 0);
+                          };
+                          const renderRow = (parentId, depth) =>
+                            lib_folders
+                              .filter(f => (f.parent_folder_id ?? null) === parentId)
+                              .map(folder => {
+                                const total = getTotal(folder.id);
+                                const hasKids = lib_folders.some(f => f.parent_folder_id === folder.id);
+                                const isEditing = lf_editingId === folder.id;
+                                return (
+                                  <React.Fragment key={folder.id}>
+                                    <div className={`flex items-center justify-between px-4 py-3 transition-colors hover:bg-gray-50 ${isEditing ? 'bg-yellow-50 border-l-4 border-yellow-400' : ''}`}>
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        {/* Indentation + tree connector */}
+                                        {depth > 0 && (
+                                          <span style={{ width: depth * 18 + 'px' }} className="shrink-0 flex items-center justify-end pr-0.5">
+                                            <span className="text-gray-300 text-xs font-mono leading-none">└─</span>
+                                          </span>
+                                        )}
+                                        {/* Folder icon — filled if it has content */}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                          fill={total > 0 ? '#374151' : 'none'} stroke="currentColor" strokeWidth="2"
+                                          strokeLinecap="round" strokeLinejoin="round"
+                                          className={`shrink-0 ${total > 0 ? 'text-gray-700' : 'text-gray-400'}`}>
+                                          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                                        </svg>
+                                        {/* Name + sub-folder hint */}
+                                        <div className="min-w-0">
+                                          <p className="font-semibold text-sm text-gray-900 truncate">
+                                            {folder.name}
+                                            {isEditing && <span className="ml-2 text-xs text-yellow-600 font-normal italic">(editing)</span>}
+                                          </p>
+                                          {hasKids && (
+                                            <p className="text-[11px] text-gray-400 leading-tight">
+                                              {lib_folders.filter(f => f.parent_folder_id === folder.id).length} sub-folder(s)
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center gap-2 shrink-0">
+                                        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full font-mono">
+                                          {total} book{total !== 1 ? 's' : ''}
+                                        </span>
+                                        <button onClick={() => editFolder(folder)} title="Edit"
+                                          className="p-1.5 bg-gray-100 rounded hover:bg-gray-200 transition-colors">
+                                          <FiEdit2 size={13} />
+                                        </button>
+                                        <button onClick={() => deleteFolder(folder.id)} title="Delete"
+                                          className="p-1.5 bg-red-50 text-red-500 rounded hover:bg-red-100 transition-colors">
+                                          <FiTrash2 size={13} />
+                                        </button>
+                                      </div>
+                                    </div>
+                                    {/* Render children recursively */}
+                                    {renderRow(folder.id, depth + 1)}
+                                  </React.Fragment>
+                                );
+                              });
+                          return renderRow(null, 0);
+                        })()}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
