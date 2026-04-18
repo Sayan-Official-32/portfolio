@@ -14,6 +14,8 @@ import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
 import NotFound from './pages/NotFound'
 import SkillDetail from './pages/SkillDetail'
+import LibraryLogin from './pages/LibraryLogin'
+import LibraryBrowser from './pages/LibraryBrowser'
 
 function Portfolio() {
   return (
@@ -49,6 +51,8 @@ export default function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/skill/:skillName" element={<SkillDetail />} />
+        <Route path="/library" element={<LibraryLogin />} />
+        <Route path="/library/browse" element={<LibraryBrowser />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>

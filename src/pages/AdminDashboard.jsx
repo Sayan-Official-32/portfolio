@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
-import { FiEdit2, FiTrash2, FiLogOut, FiX } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff } from 'react-icons/fi';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('projects'); // Defaulting to projects tab now
   const [experiences, setExperiences] = useState([]);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // ================= EXPERIENCE FORM STATE =================
   const [editingId, setEditingId] = useState(null);
   const [company, setCompany] = useState('');
@@ -16,10 +16,10 @@ export default function AdminDashboard() {
   const [period, setPeriod] = useState('');
   const [description, setDescription] = useState('');
   const [logoFile, setLogoFile] = useState(null);
-  const [logoUrl, setLogoUrl] = useState(''); 
+  const [logoUrl, setLogoUrl] = useState('');
   const [certFile, setCertFile] = useState(null);
   const [certUrl, setCertUrl] = useState('');
-  
+
   // ================= PROJECT FORM STATE =================
   const [p_editingId, setPEditingId] = useState(null);
   const [p_title, setPTitle] = useState('');
@@ -43,7 +43,7 @@ export default function AdminDashboard() {
   const [p_status, setPStatus] = useState('Completed');
 
   const [formLoading, setFormLoading] = useState(false);
-  
+
   // ================= SKILLS FORM STATE =================
   const [skills, setSkills] = useState([]);
   const [s_editingId, setSEditingId] = useState(null);
@@ -67,6 +67,30 @@ export default function AdminDashboard() {
   const [resumeUrl, setResumeUrl] = useState('');
   const [resumeFile, setResumeFile] = useState(null);
 
+  // ================= LIBRARY FORM STATE =================
+  const [lib_folders, setLibFolders] = useState([]);
+  const [lib_books, setLibBooks] = useState([]);
+  const [lib_username, setLibUsername] = useState('');
+  const [lib_password, setLibPassword] = useState('');
+  const [lib_showPass, setLibShowPass] = useState(false);
+  const [lib_credsSaved, setLibCredsSaved] = useState(false);
+  const [lib_activeSection, setLibActiveSection] = useState('books');
+  // Folder form
+  const [lf_editingId, setLfEditingId] = useState(null);
+  const [lf_name, setLfName] = useState('');
+  const [lf_parentId, setLfParentId] = useState('');
+  // Book form
+  const [lb_editingId, setLbEditingId] = useState(null);
+  const [lb_title, setLbTitle] = useState('');
+  const [lb_author, setLbAuthor] = useState('');
+  const [lb_description, setLbDescription] = useState('');
+  const [lb_folderId, setLbFolderId] = useState('');
+  const [lb_tags, setLbTags] = useState([]);
+  const [lb_pdfFile, setLbPdfFile] = useState(null);
+  const [lb_pdfUrl, setLbPdfUrl] = useState('');
+  const [lb_coverFile, setLbCoverFile] = useState(null);
+  const [lb_coverUrl, setLbCoverUrl] = useState('');
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -83,7 +107,7 @@ export default function AdminDashboard() {
 
   const fetchData = async () => {
     setLoading(true);
-    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchSkills(), fetchResume()]);
+    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchSkills(), fetchResume(), fetchLibrary()]);
     setLoading(false);
   };
 
@@ -110,6 +134,20 @@ export default function AdminDashboard() {
   const fetchCertifications = async () => {
     let { data, error } = await supabase.from('certifications').select('*').order('created_at', { ascending: false });
     if (!error) setCertifications(data);
+  };
+
+  const fetchLibrary = async () => {
+    const [foldersRes, booksRes, settingsRes] = await Promise.all([
+      supabase.from('library_folders').select('*').order('name'),
+      supabase.from('library_books').select('*').order('title'),
+      supabase.from('site_settings').select('library_username, library_password').eq('id', 1).single()
+    ]);
+    if (!foldersRes.error) setLibFolders(foldersRes.data || []);
+    if (!booksRes.error) setLibBooks(booksRes.data || []);
+    if (settingsRes.data) {
+      setLibUsername(settingsRes.data.library_username || '');
+      setLibPassword(settingsRes.data.library_password || '');
+    }
   };
 
   const handleLogout = async () => {
@@ -140,7 +178,7 @@ export default function AdminDashboard() {
   };
 
   const deleteExperience = async (id) => {
-    if(!window.confirm("Are you sure?")) return;
+    if (!window.confirm("Are you sure?")) return;
     await supabase.from('experiences').delete().eq('id', id);
     fetchExperiences();
   };
@@ -153,13 +191,13 @@ export default function AdminDashboard() {
       let uploadedCertUrl = certUrl;
       if (logoFile) uploadedLogoUrl = await uploadFile(logoFile, 'logos');
       if (certFile) uploadedCertUrl = await uploadFile(certFile, 'certificates');
-      
+
       const payload = { company, role, period, description, logo: uploadedLogoUrl, certificate_url: uploadedCertUrl };
       if (editingId) await supabase.from('experiences').update(payload).eq('id', editingId);
       else await supabase.from('experiences').insert(payload);
-      
+
       resetExpForm(); fetchExperiences();
-    } catch(err) {
+    } catch (err) {
       alert(`Upload Failed! ${err.message || 'Check connection.'}`);
     } finally {
       setFormLoading(false);
@@ -185,7 +223,7 @@ export default function AdminDashboard() {
   };
 
   const deleteProject = async (id) => {
-    if(!window.confirm("Are you sure?")) return;
+    if (!window.confirm("Are you sure?")) return;
     await supabase.from('projects').delete().eq('id', id);
     fetchProjects();
   };
@@ -216,9 +254,9 @@ export default function AdminDashboard() {
 
       if (p_editingId) await supabase.from('projects').update(payload).eq('id', p_editingId);
       else await supabase.from('projects').insert(payload);
-      
+
       resetProjForm(); fetchProjects();
-    } catch(err) {
+    } catch (err) {
       alert(`Upload Failed! ${err.message || 'Check connection.'}\nDid you run database/setup_projects.sql?`);
     } finally {
       setFormLoading(false);
@@ -232,14 +270,14 @@ export default function AdminDashboard() {
   };
 
   const editCertification = (cert) => {
-    setCEditingId(cert.id); setCTitle(cert.title); setCIssuer(cert.issuer); setCIssueDate(cert.issue_date || ''); 
+    setCEditingId(cert.id); setCTitle(cert.title); setCIssuer(cert.issuer); setCIssueDate(cert.issue_date || '');
     setCDescription(cert.description); setCCredentialUrl(cert.credential_url || '');
     setCPdfUrl(cert.image_url || ''); setCPdfFile(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const deleteCertification = async (id) => {
-    if(!window.confirm("Are you sure?")) return;
+    if (!window.confirm("Are you sure?")) return;
     await supabase.from('certifications').delete().eq('id', id);
     fetchCertifications();
   };
@@ -253,19 +291,19 @@ export default function AdminDashboard() {
         uploadedPdf = await uploadFile(c_pdfFile, 'cert_assets');
       }
 
-      const payload = { 
-        title: c_title, 
-        issuer: c_issuer, 
+      const payload = {
+        title: c_title,
+        issuer: c_issuer,
         issue_date: c_issueDate || null,
-        description: c_description, 
+        description: c_description,
         credential_url: c_credentialUrl,
-        image_url: uploadedPdf 
+        image_url: uploadedPdf
       };
-      
+
       if (c_editingId) await supabase.from('certifications').update(payload).eq('id', c_editingId);
       else await supabase.from('certifications').insert(payload);
       resetCertForm(); fetchCertifications();
-    } catch(err) {
+    } catch (err) {
       alert(`Error! ${err.message}`);
     } finally {
       setFormLoading(false);
@@ -283,7 +321,7 @@ export default function AdminDashboard() {
   };
 
   const deleteSkill = async (id) => {
-    if(!window.confirm("Are you sure?")) return;
+    if (!window.confirm("Are you sure?")) return;
     await supabase.from('skills').delete().eq('id', id);
     fetchSkills();
   };
@@ -299,16 +337,16 @@ export default function AdminDashboard() {
       }
       if (!uploadedIconUrl && !s_iconFile && !s_editingId) throw new Error('An icon image is required to display your skill.');
 
-      const payload = { 
-        name: s_name, 
-        icon_url: uploadedIconUrl 
+      const payload = {
+        name: s_name,
+        icon_url: uploadedIconUrl
       };
-      
+
       if (s_editingId) await supabase.from('skills').update(payload).eq('id', s_editingId);
       else await supabase.from('skills').insert(payload);
-      
+
       resetSkillForm(); fetchSkills();
-    } catch(err) {
+    } catch (err) {
       setSError(err.message);
     } finally {
       setFormLoading(false);
@@ -331,7 +369,7 @@ export default function AdminDashboard() {
       setResumeUrl(newUrl);
       setResumeFile(null);
       alert('Resume uploaded successfully! The Navbar button now points to the new file.');
-    } catch(err) {
+    } catch (err) {
       alert(`Upload Failed! ${err.message}\nDid you run database/setup_settings.sql?`);
     } finally {
       setFormLoading(false);
@@ -354,14 +392,96 @@ export default function AdminDashboard() {
     setPScreenshotUrls(p_screenshotUrls.filter((_, i) => i !== index));
   };
 
+  // ================= LIBRARY HANDLERS =================
+  const resetFolderForm = () => { setLfEditingId(null); setLfName(''); setLfParentId(''); };
+
+  const editFolder = (folder) => {
+    setLfEditingId(folder.id); setLfName(folder.name); setLfParentId(folder.parent_folder_id || '');
+    setLibActiveSection('folders');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteFolder = async (id) => {
+    if (!window.confirm('Delete this folder? Books inside will be moved to root.')) return;
+    await supabase.from('library_folders').delete().eq('id', id);
+    fetchLibrary();
+  };
+
+  const handleFolderSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      const payload = { name: lf_name, parent_folder_id: lf_parentId || null };
+      if (lf_editingId) await supabase.from('library_folders').update(payload).eq('id', lf_editingId);
+      else await supabase.from('library_folders').insert(payload);
+      resetFolderForm(); fetchLibrary();
+    } catch (err) { alert(`Error: ${err.message}`); }
+    finally { setFormLoading(false); }
+  };
+
+  const resetBookForm = () => {
+    setLbEditingId(null); setLbTitle(''); setLbAuthor(''); setLbDescription('');
+    setLbFolderId(''); setLbTags([]); setLbPdfFile(null); setLbPdfUrl('');
+    setLbCoverFile(null); setLbCoverUrl('');
+  };
+
+  const editBook = (book) => {
+    setLbEditingId(book.id); setLbTitle(book.title); setLbAuthor(book.author || '');
+    setLbDescription(book.description || ''); setLbFolderId(book.folder_id || '');
+    setLbTags(book.tags || []); setLbPdfUrl(book.pdf_url || ''); setLbCoverUrl(book.cover_url || '');
+    setLbPdfFile(null); setLbCoverFile(null);
+    setLibActiveSection('books');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteBook = async (id) => {
+    if (!window.confirm('Delete this book?')) return;
+    await supabase.from('library_books').delete().eq('id', id);
+    fetchLibrary();
+  };
+
+  const handleBookSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      let pdfUrl = lb_pdfUrl;
+      let coverUrl = lb_coverUrl;
+      if (lb_pdfFile) pdfUrl = await uploadFile(lb_pdfFile, 'library_books');
+      if (lb_coverFile) coverUrl = await uploadFile(lb_coverFile, 'library_books');
+      const payload = {
+        title: lb_title, author: lb_author, description: lb_description,
+        folder_id: lb_folderId || null, tags: lb_tags,
+        pdf_url: pdfUrl, cover_url: coverUrl
+      };
+      if (lb_editingId) await supabase.from('library_books').update(payload).eq('id', lb_editingId);
+      else await supabase.from('library_books').insert(payload);
+      resetBookForm(); fetchLibrary();
+    } catch (err) { alert(`Upload Failed! ${err.message}`); }
+    finally { setFormLoading(false); }
+  };
+
+  const handleLibCredentials = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      await supabase.from('site_settings').upsert({
+        id: 1, library_username: lib_username, library_password: lib_password,
+        updated_at: new Date().toISOString()
+      });
+      setLibCredsSaved(true);
+      setTimeout(() => setLibCredsSaved(false), 4000);
+    } catch (err) { alert(`Error: ${err.message}`); }
+    finally { setFormLoading(false); }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 font-sora pb-20">
       <div className="bg-white border-b sticky top-0 z-10 p-4 lg:px-10 shadow-sm">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <h1 className="text-xl lg:text-2xl font-extrabold text-black">Portfolio Admin</h1>
           <div className="flex items-center gap-3">
-             <button onClick={() => navigate('/')} className="bg-gray-200 text-black px-4 py-2 rounded font-bold hover:bg-gray-300">View Site</button>
-             <button onClick={handleLogout} className="bg-black text-white px-4 py-2 rounded font-bold flex items-center gap-2 hover:bg-gray-800">
+            <button onClick={() => navigate('/')} className="bg-gray-200 text-black px-4 py-2 rounded font-bold hover:bg-gray-300">View Site</button>
+            <button onClick={handleLogout} className="bg-black text-white px-4 py-2 rounded font-bold flex items-center gap-2 hover:bg-gray-800">
               <FiLogOut /> Logout
             </button>
           </div>
@@ -385,6 +505,9 @@ export default function AdminDashboard() {
           </button>
           <button onClick={() => setActiveTab('resume')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'resume' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Resume
+          </button>
+          <button onClick={() => setActiveTab('library')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'library' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+            Library
           </button>
         </div>
 
@@ -448,9 +571,9 @@ export default function AdminDashboard() {
                           <p className="text-gray-500 text-sm font-semibold mb-2">{exp.period}</p>
                           <p className="text-gray-700 text-sm whitespace-pre-wrap">{exp.description}</p>
                           {exp.certificate_url && (
-                             <a href={exp.certificate_url} target="_blank" rel="noreferrer" className="inline-block mt-3 bg-gray-100 text-sm font-bold px-3 py-1 rounded">
-                               View PDF Cert
-                             </a>
+                            <a href={exp.certificate_url} target="_blank" rel="noreferrer" className="inline-block mt-3 bg-gray-100 text-sm font-bold px-3 py-1 rounded">
+                              View PDF Cert
+                            </a>
                           )}
                         </div>
                       </div>
@@ -474,22 +597,22 @@ export default function AdminDashboard() {
             <div className="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm border h-fit">
               <h2 className="text-2xl font-bold mb-6 border-b pb-2">{p_editingId ? 'Edit Project' : 'Add New Project'}</h2>
               <form onSubmit={handleProjSubmit} className="space-y-6">
-                
+
                 {/* Basic Info */}
                 <div className="space-y-4 bg-gray-50 p-4 rounded border border-gray-100">
                   <h3 className="font-bold text-gray-700">1. Basic Information</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold mb-1">Project Title*</label>
-                      <input required type="text" value={p_title} onChange={e=>setPTitle(e.target.value)} className="w-full border p-2 rounded" />
+                      <input required type="text" value={p_title} onChange={e => setPTitle(e.target.value)} className="w-full border p-2 rounded" />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Category & Status</label>
                       <div className="flex gap-2">
-                        <select value={p_category} onChange={e=>setPCategory(e.target.value)} className="w-1/2 border p-2 rounded text-sm">
+                        <select value={p_category} onChange={e => setPCategory(e.target.value)} className="w-1/2 border p-2 rounded text-sm">
                           <option value="Web">Web</option> <option value="Mobile">Mobile</option> <option value="ML/AI">ML/AI</option> <option value="IoT">IoT</option> <option value="Other">Other</option>
                         </select>
-                        <select value={p_status} onChange={e=>setPStatus(e.target.value)} className="w-1/2 border p-2 rounded text-sm">
+                        <select value={p_status} onChange={e => setPStatus(e.target.value)} className="w-1/2 border p-2 rounded text-sm">
                           <option value="Completed">Completed</option> <option value="Ongoing">Ongoing</option>
                         </select>
                       </div>
@@ -497,7 +620,7 @@ export default function AdminDashboard() {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold mb-1">Short Description* (1-2 lines)</label>
-                    <textarea required rows="2" value={p_shortDesc} onChange={e=>setPShortDesc(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                    <textarea required rows="2" value={p_shortDesc} onChange={e => setPShortDesc(e.target.value)} className="w-full border p-2 rounded"></textarea>
                   </div>
                 </div>
 
@@ -506,24 +629,24 @@ export default function AdminDashboard() {
                   <h3 className="font-bold text-gray-700">2. Description & Deep Dive</h3>
                   <div>
                     <label className="block text-sm font-semibold mb-1">Detailed Description</label>
-                    <textarea rows="4" value={p_detailedDesc} onChange={e=>setPDetailedDesc(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                    <textarea rows="4" value={p_detailedDesc} onChange={e => setPDetailedDesc(e.target.value)} className="w-full border p-2 rounded"></textarea>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold mb-1">Problem Statement</label>
-                      <textarea rows="3" value={p_problem} onChange={e=>setPProblem(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                      <textarea rows="3" value={p_problem} onChange={e => setPProblem(e.target.value)} className="w-full border p-2 rounded"></textarea>
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Solution Approach</label>
-                      <textarea rows="3" value={p_solution} onChange={e=>setPSolution(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                      <textarea rows="3" value={p_solution} onChange={e => setPSolution(e.target.value)} className="w-full border p-2 rounded"></textarea>
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Challenges Faced</label>
-                      <textarea rows="3" value={p_challenges} onChange={e=>setPChallenges(e.target.value)} className="w-full border p-2 rounded"></textarea>
+                      <textarea rows="3" value={p_challenges} onChange={e => setPChallenges(e.target.value)} className="w-full border p-2 rounded"></textarea>
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Results / Metrics</label>
-                      <textarea rows="3" value={p_results} onChange={e=>setPResults(e.target.value)} className="w-full border p-2 rounded" placeholder="E.g., Increased speed by 40%"></textarea>
+                      <textarea rows="3" value={p_results} onChange={e => setPResults(e.target.value)} className="w-full border p-2 rounded" placeholder="E.g., Increased speed by 40%"></textarea>
                     </div>
                   </div>
                 </div>
@@ -538,7 +661,7 @@ export default function AdminDashboard() {
                       <div className="flex flex-wrap gap-1">
                         {p_techStack.map((t, i) => (
                           <span key={i} className="bg-black text-white text-xs px-2 py-1 rounded flex items-center gap-1">
-                            {t} <FiX className="cursor-pointer" onClick={() => removeTag(i, p_techStack, setPTechStack)}/>
+                            {t} <FiX className="cursor-pointer" onClick={() => removeTag(i, p_techStack, setPTechStack)} />
                           </span>
                         ))}
                       </div>
@@ -549,7 +672,7 @@ export default function AdminDashboard() {
                       <div className="flex flex-wrap gap-1">
                         {p_keyFeatures.map((t, i) => (
                           <span key={i} className="bg-gray-300 text-black text-xs px-2 py-1 rounded flex items-center gap-1">
-                            {t} <FiX className="cursor-pointer" onClick={() => removeTag(i, p_keyFeatures, setPKeyFeatures)}/>
+                            {t} <FiX className="cursor-pointer" onClick={() => removeTag(i, p_keyFeatures, setPKeyFeatures)} />
                           </span>
                         ))}
                       </div>
@@ -563,30 +686,30 @@ export default function AdminDashboard() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="col-span-2 flex items-center justify-between bg-white p-3 border rounded">
                       <label className="text-sm font-semibold">Featured on Homepage?</label>
-                      <input type="checkbox" checked={p_featured} onChange={e=>setPFeatured(e.target.checked)} className="w-5 h-5 accent-black scale-125" />
+                      <input type="checkbox" checked={p_featured} onChange={e => setPFeatured(e.target.checked)} className="w-5 h-5 accent-black scale-125" />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">GitHub Link</label>
-                      <input type="url" value={p_github} onChange={e=>setPGithub(e.target.value)} className="w-full border p-2 rounded" />
+                      <input type="url" value={p_github} onChange={e => setPGithub(e.target.value)} className="w-full border p-2 rounded" />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Live Demo / Video URL</label>
-                      <input type="url" value={p_liveUrl} onChange={e=>setPLiveUrl(e.target.value)} placeholder="Live demo prioritised" className="w-full border p-2 rounded" />
+                      <input type="url" value={p_liveUrl} onChange={e => setPLiveUrl(e.target.value)} placeholder="Live demo prioritised" className="w-full border p-2 rounded" />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Main Cover Image*</label>
-                      <input type="file" accept="image/*" onChange={e=>setPImageFile(e.target.files[0])} className="w-full border p-2 rounded text-sm bg-white" />
+                      <input type="file" accept="image/*" onChange={e => setPImageFile(e.target.files[0])} className="w-full border p-2 rounded text-sm bg-white" />
                       {p_imageUrl && !p_imageFile && <img src={p_imageUrl} alt="cover" className="h-12 mt-2 object-cover rounded" />}
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Screenshots Gallery</label>
-                      <input type="file" multiple accept="image/*" onChange={e=>setPScreenshotFiles(Array.from(e.target.files))} className="w-full border p-2 rounded text-sm bg-white" />
+                      <input type="file" multiple accept="image/*" onChange={e => setPScreenshotFiles(Array.from(e.target.files))} className="w-full border p-2 rounded text-sm bg-white" />
                       <div className="flex flex-wrap gap-2 mt-2">
                         {p_screenshotUrls.map((url, i) => (
-                           <div key={i} className="relative group">
-                             <img src={url} alt="gallery" className="h-10 w-10 object-cover border rounded" />
-                             <div className="absolute top-0 right-0 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 cursor-pointer" onClick={() => removeScreenshot(i)}><FiX size={10}/></div>
-                           </div>
+                          <div key={i} className="relative group">
+                            <img src={url} alt="gallery" className="h-10 w-10 object-cover border rounded" />
+                            <div className="absolute top-0 right-0 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 cursor-pointer" onClick={() => removeScreenshot(i)}><FiX size={10} /></div>
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -609,23 +732,23 @@ export default function AdminDashboard() {
               <h2 className="text-2xl font-bold mb-6">Your Projects</h2>
               {loading ? <p>Loading projects...</p> : projects.length === 0 ? <p className="text-gray-500 bg-white p-6 rounded border text-center">No projects published yet.</p> : null}
               {projects.map((p) => (
-                 <div key={p.id} className="bg-white p-5 rounded-lg border flex gap-5 hover:border-black transition-colors group relative overflow-hidden">
-                    {p.featured && <div className="absolute top-0 right-0 bg-yellow-400 text-xs font-bold px-3 py-1 rounded-bl-lg">Featured</div>}
-                    {p.project_image ? (
-                       <img src={p.project_image} alt="Cover" className="w-32 h-24 object-cover rounded shadow-sm border" />
-                    ) : (
-                       <div className="w-32 h-24 bg-gray-100 flex items-center justify-center rounded border"><p className="text-xs text-gray-400">No Image</p></div>
-                    )}
-                    <div className="flex-1">
-                       <h3 className="text-xl font-bold text-gray-900 leading-tight">{p.title}</h3>
-                       <p className="text-xs font-semibold text-gray-500 mb-2">{p.category} • {p.status}</p>
-                       <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">{p.short_description}</p>
-                       <div className="mt-3 flex gap-2">
-                         <button onClick={() => editProject(p)} className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-sm font-bold rounded hover:bg-gray-200"><FiEdit2 size={14}/> Edit</button>
-                         <button onClick={() => deleteProject(p.id)} className="flex items-center gap-1 px-3 py-1 bg-red-100 text-red-600 text-sm font-bold rounded hover:bg-red-200"><FiTrash2 size={14}/> Delete</button>
-                       </div>
+                <div key={p.id} className="bg-white p-5 rounded-lg border flex gap-5 hover:border-black transition-colors group relative overflow-hidden">
+                  {p.featured && <div className="absolute top-0 right-0 bg-yellow-400 text-xs font-bold px-3 py-1 rounded-bl-lg">Featured</div>}
+                  {p.project_image ? (
+                    <img src={p.project_image} alt="Cover" className="w-32 h-24 object-cover rounded shadow-sm border" />
+                  ) : (
+                    <div className="w-32 h-24 bg-gray-100 flex items-center justify-center rounded border"><p className="text-xs text-gray-400">No Image</p></div>
+                  )}
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-gray-900 leading-tight">{p.title}</h3>
+                    <p className="text-xs font-semibold text-gray-500 mb-2">{p.category} • {p.status}</p>
+                    <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">{p.short_description}</p>
+                    <div className="mt-3 flex gap-2">
+                      <button onClick={() => editProject(p)} className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-sm font-bold rounded hover:bg-gray-200"><FiEdit2 size={14} /> Edit</button>
+                      <button onClick={() => deleteProject(p.id)} className="flex items-center gap-1 px-3 py-1 bg-red-100 text-red-600 text-sm font-bold rounded hover:bg-red-200"><FiTrash2 size={14} /> Delete</button>
                     </div>
-                 </div>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
@@ -761,8 +884,8 @@ export default function AdminDashboard() {
                         <h3 className="font-bold text-md truncate">{skill.name}</h3>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => editSkill(skill)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14}/></button>
-                        <button onClick={() => deleteSkill(skill.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14}/></button>
+                        <button onClick={() => editSkill(skill)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14} /></button>
+                        <button onClick={() => deleteSkill(skill.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14} /></button>
                       </div>
                     </div>
                   ))}
@@ -823,6 +946,219 @@ export default function AdminDashboard() {
             </div>
           </div>
         )}
+
+        {/* ========== LIBRARY TAB ========== */}
+        {activeTab === 'library' && (
+          <div className="space-y-6">
+
+            {/* Sub-nav */}
+            <div className="flex flex-wrap gap-2">
+              {[['books', 'Manage Books'], ['folders', 'Manage Folders'], ['credentials', 'Access Credentials']].map(([key, label]) => (
+                <button key={key} onClick={() => setLibActiveSection(key)}
+                  className={`px-4 py-2 rounded font-bold text-sm transition-all ${lib_activeSection === key ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* ---- BOOKS SECTION ---- */}
+            {lib_activeSection === 'books' && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                {/* Form */}
+                <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border h-fit">
+                  <h2 className="text-xl font-bold mb-6">{lb_editingId ? 'Edit Book' : 'Add Book'}</h2>
+                  <form onSubmit={handleBookSubmit} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Title *</label>
+                      <input required type="text" value={lb_title} onChange={e => setLbTitle(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="Book title" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Author</label>
+                      <input type="text" value={lb_author} onChange={e => setLbAuthor(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="Author name" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Description</label>
+                      <textarea rows="3" value={lb_description} onChange={e => setLbDescription(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="Short description..." />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Folder</label>
+                      <select value={lb_folderId} onChange={e => setLbFolderId(e.target.value)} className="w-full border p-2 rounded text-sm">
+                        <option value="">— Root (no folder) —</option>
+                        {lib_folders.map(f => (
+                          <option key={f.id} value={f.id}>{f.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Tags (Press Enter to add)</label>
+                      <input type="text" onKeyDown={e => addTag(e, lb_tags, setLbTags)} placeholder="e.g. Science, Math..." className="w-full border p-2 rounded mb-2" />
+                      <div className="flex flex-wrap gap-1">
+                        {lb_tags.map((t, i) => (
+                          <span key={i} className="bg-black text-white text-xs px-2 py-1 rounded flex items-center gap-1">
+                            {t} <FiX className="cursor-pointer" onClick={() => removeTag(i, lb_tags, setLbTags)} />
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">PDF File</label>
+                      <input type="file" accept="application/pdf" onChange={e => setLbPdfFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                      {lb_pdfUrl && !lb_pdfFile && <a href={lb_pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-blue-600 underline">View current PDF</a>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Cover Image (Optional)</label>
+                      <input type="file" accept="image/*" onChange={e => setLbCoverFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                      {lb_coverUrl && !lb_coverFile && <img src={lb_coverUrl} alt="cover" className="mt-2 h-16 object-cover rounded" />}
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                      <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                        {formLoading ? 'Saving...' : (lb_editingId ? 'Update Book' : 'Add Book')}
+                      </button>
+                      {lb_editingId && (
+                        <button type="button" onClick={resetBookForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">Cancel</button>
+                      )}
+                    </div>
+                  </form>
+                </div>
+                {/* Books list */}
+                <div className="lg:col-span-2">
+                  <h2 className="text-xl font-bold mb-6">All Books ({lib_books.length})</h2>
+                  <div className="space-y-3">
+                    {lib_books.map(book => (
+                      <div key={book.id} className="bg-white p-4 rounded-lg border flex gap-4 items-start hover:border-black transition-colors">
+                        {book.cover_url
+                          ? <img src={book.cover_url} alt={book.title} className="w-14 h-20 object-cover rounded shrink-0 border" />
+                          : <div className="w-14 h-20 bg-gray-100 rounded shrink-0 border flex items-center justify-center text-xs text-gray-400 font-bold">PDF</div>
+                        }
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold truncate">{book.title}</h3>
+                          {book.author && <p className="text-gray-500 text-sm">{book.author}</p>}
+                          <p className="text-gray-400 text-xs mt-0.5">
+                            📁 {lib_folders.find(f => f.id === book.folder_id)?.name || 'Root'}
+                          </p>
+                          {book.tags?.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {book.tags.map((t, i) => <span key={i} className="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded">{t}</span>)}
+                            </div>
+                          )}
+                          {book.pdf_url && <a href={book.pdf_url} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-xs text-blue-600 font-bold underline">View PDF</a>}
+                        </div>
+                        <div className="flex gap-2 shrink-0">
+                          <button onClick={() => editBook(book)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14} /></button>
+                          <button onClick={() => deleteBook(book.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14} /></button>
+                        </div>
+                      </div>
+                    ))}
+                    {lib_books.length === 0 && <p className="text-gray-500 bg-white p-6 rounded border text-center">No books added yet. Use the form to add your first book!</p>}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ---- FOLDERS SECTION ---- */}
+            {lib_activeSection === 'folders' && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border h-fit">
+                  <h2 className="text-xl font-bold mb-6">{lf_editingId ? 'Edit Folder' : 'Create Folder'}</h2>
+                  <form onSubmit={handleFolderSubmit} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Folder Name *</label>
+                      <input required type="text" value={lf_name} onChange={e => setLfName(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="e.g. Science, Programming..." />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Parent Folder (for nesting)</label>
+                      <select value={lf_parentId} onChange={e => setLfParentId(e.target.value)} className="w-full border p-2 rounded text-sm">
+                        <option value="">— Root (top-level) —</option>
+                        {lib_folders.filter(f => f.id !== lf_editingId).map(f => (
+                          <option key={f.id} value={f.id}>{f.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                      <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                        {formLoading ? 'Saving...' : (lf_editingId ? 'Update Folder' : 'Create Folder')}
+                      </button>
+                      {lf_editingId && <button type="button" onClick={resetFolderForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">Cancel</button>}
+                    </div>
+                  </form>
+                </div>
+                <div className="lg:col-span-2">
+                  <h2 className="text-xl font-bold mb-6">All Folders ({lib_folders.length})</h2>
+                  <div className="space-y-3">
+                    {lib_folders.map(folder => (
+                      <div key={folder.id} className="bg-white p-4 rounded-lg border flex items-center justify-between hover:border-black transition-colors">
+                        <div>
+                          <h3 className="font-bold">{folder.name}</h3>
+                          <p className="text-gray-500 text-sm">
+                            {folder.parent_folder_id
+                              ? `Inside: ${lib_folders.find(f => f.id === folder.parent_folder_id)?.name || 'Unknown'}`
+                              : 'Root folder'}
+                            {' · '}{lib_books.filter(b => b.folder_id === folder.id).length} book(s)
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <button onClick={() => editFolder(folder)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14} /></button>
+                          <button onClick={() => deleteFolder(folder.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14} /></button>
+                        </div>
+                      </div>
+                    ))}
+                    {lib_folders.length === 0 && <p className="text-gray-500 bg-white p-6 rounded border text-center">No folders yet. Create one to organise your books.</p>}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ---- CREDENTIALS SECTION ---- */}
+            {lib_activeSection === 'credentials' && (
+              <div className="max-w-lg">
+                <div className="bg-white p-8 rounded-lg shadow-sm border">
+                  <h2 className="text-2xl font-bold mb-1">Library Access Credentials</h2>
+                  <p className="text-gray-500 text-sm mb-6">
+                    Set the username &amp; password required to enter the library at{' '}
+                    <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono">/library</code>
+                  </p>
+                  <form onSubmit={handleLibCredentials} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Username</label>
+                      <input required type="text" value={lib_username} onChange={e => setLibUsername(e.target.value)} className="w-full border-2 p-2 rounded focus:outline-black" placeholder="Choose a username" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Password</label>
+                      <div className="relative">
+                        <input required type={lib_showPass ? 'text' : 'password'} value={lib_password} onChange={e => setLibPassword(e.target.value)} className="w-full border-2 p-2 pr-10 rounded focus:outline-black" placeholder="Choose a password" />
+                        <button type="button" onClick={() => setLibShowPass(v => !v)} className="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-black">
+                          {lib_showPass ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+                        </button>
+                      </div>
+                    </div>
+                    <button disabled={formLoading} type="submit" className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 disabled:opacity-50 transition-colors">
+                      {formLoading ? 'Saving...' : 'Save Credentials'}
+                    </button>
+                  </form>
+                  {lib_credsSaved && (
+                    <div className="mt-4 flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg animate-pulse">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-green-600">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <div>
+                        <p className="font-bold text-sm">Credentials saved successfully!</p>
+                        <p className="text-xs mt-0.5 text-green-600">Users can now log in at <strong>/library</strong></p>
+                      </div>
+                    </div>
+                  )}
+                  {lib_username && lib_password && (
+                    <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+                      <p className="text-green-700 text-sm font-bold">✓ Library is configured and accessible!</p>
+                      <p className="text-green-600 text-xs mt-1">Visit <strong>/library</strong> to test the login.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+          </div>
+        )}
+
       </div>
     </div>
   );
