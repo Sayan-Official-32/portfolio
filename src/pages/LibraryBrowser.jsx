@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../utils/supabase';
+import { useSecureSession } from '../hooks/useSecureSession';
+import { useSessionTimer } from '../hooks/useSessionTimer';
 
 // ── Recursive folder tree node ──────────────────────────────────────────────
 // Expansion state is lifted up so navigation in the main area drives the sidebar
@@ -204,16 +206,26 @@ export default function LibraryBrowser() {
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // Fixed-expiry session: reads 'library_expiry' from sessionStorage — persists across refreshes
+  const secondsLeft = useSessionTimer('library_expiry');
+
   // Lifted expand state — drives sidebar from both sidebar chevrons and main area navigation
   const [expandedIds, setExpandedIds] = useState(() => new Set());
 
   useEffect(() => {
-    if (localStorage.getItem('library_auth') !== 'true') {
+    if (sessionStorage.getItem('library_auth') !== 'true') {
       navigate('/library');
       return;
     }
     fetchData();
   }, [navigate]);
+
+  // ── Secure session: redirect when library_expiry timestamp passes ──
+  useSecureSession('library_expiry', useCallback(() => {
+    sessionStorage.removeItem('library_auth');
+    sessionStorage.removeItem('library_expiry');
+    navigate('/library');
+  }, [navigate]));
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -358,6 +370,26 @@ export default function LibraryBrowser() {
             )}
           </div>
         </div>
+
+        {/* ── Session Timer ── */}
+        {(() => {
+          const m = Math.floor(secondsLeft / 60);
+          const s = secondsLeft % 60;
+          return (
+            <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono border transition-all ${
+              secondsLeft < 60  ? 'bg-red-500/15 text-red-400 border-red-500/25' :
+              secondsLeft < 120 ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+                                  'bg-white/[0.05] text-white/35 border-white/[0.07]'
+            }`}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                className={secondsLeft < 60 ? 'animate-pulse' : ''}>
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              {String(m).padStart(2,'0')}:{String(s).padStart(2,'0')}
+            </div>
+          );
+        })()}
 
         <button onClick={handleLogout}
           className="ml-auto text-white/35 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0">

@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
 import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff } from 'react-icons/fi';
+import { useSecureSession } from '../hooks/useSecureSession';
+import { useSessionTimer } from '../hooks/useSessionTimer';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('projects'); // Defaulting to projects tab now
@@ -52,6 +54,20 @@ export default function AdminDashboard() {
   const [s_iconUrl, setSIconUrl] = useState('');
   const [s_error, setSError] = useState('');
 
+  // ================= EDUCATION FORM STATE =================
+  const [educations, setEducations] = useState([]);
+  const [e_editingId, setEEditingId] = useState(null);
+  const [e_institution, setEInstitution] = useState('');
+  const [e_degree, setEDegree] = useState('');
+  const [e_field, setEField] = useState('');
+  const [e_startYear, setEStartYear] = useState('');
+  const [e_endYear, setEEndYear] = useState('');
+  const [e_grade, setEGrade] = useState('');
+  const [e_boardName, setEBoardName] = useState('');
+  const [e_description, setEDescription] = useState('');
+  const [e_logoFile, setELogoFile] = useState(null);
+  const [e_logoUrl, setELogoUrl] = useState('');
+
   // ================= CERTIFICATION FORM STATE =================
   const [certifications, setCertifications] = useState([]);
   const [c_editingId, setCEditingId] = useState(null);
@@ -93,6 +109,9 @@ export default function AdminDashboard() {
 
   const navigate = useNavigate();
 
+  // Fixed-expiry session: reads 'admin_expiry' from sessionStorage — persists across refreshes
+  const secondsLeft = useSessionTimer('admin_expiry');
+
   useEffect(() => {
     checkUser();
     fetchData();
@@ -105,15 +124,27 @@ export default function AdminDashboard() {
     }
   };
 
+  // ── Secure session: sign out + redirect when admin_expiry timestamp passes ──
+  useSecureSession('admin_expiry', useCallback(async () => {
+    await supabase.auth.signOut();
+    sessionStorage.removeItem('admin_expiry');
+    navigate('/admin/login');
+  }, [navigate]));
+
   const fetchData = async () => {
     setLoading(true);
-    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchSkills(), fetchResume(), fetchLibrary()]);
+    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchSkills(), fetchResume(), fetchLibrary(), fetchEducation()]);
     setLoading(false);
   };
 
   const fetchSkills = async () => {
     let { data, error } = await supabase.from('skills').select('*').order('created_at', { ascending: false });
     if (!error) setSkills(data);
+  };
+
+  const fetchEducation = async () => {
+    let { data, error } = await supabase.from('education').select('*').order('start_year', { ascending: false });
+    if (!error) setEducations(data || []);
   };
 
   const fetchResume = async () => {
@@ -310,6 +341,53 @@ export default function AdminDashboard() {
     }
   };
 
+  // ================= EDUCATION HANDLERS =================
+  const resetEducationForm = () => {
+    setEEditingId(null); setEInstitution(''); setEDegree(''); setEField(''); setEStartYear('');
+    setEEndYear(''); setEGrade(''); setEBoardName(''); setEDescription(''); setELogoFile(null); setELogoUrl('');
+  };
+
+  const editEducation = (edu) => {
+    setEEditingId(edu.id); setEInstitution(edu.institution); setEDegree(edu.degree);
+    setEField(edu.field_of_study || ''); setEStartYear(edu.start_year); setEEndYear(edu.end_year || '');
+    setEGrade(edu.grade || ''); setEBoardName(edu.board_name || ''); setEDescription(edu.description || ''); setELogoUrl(edu.logo_url || '');
+    setELogoFile(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteEducation = async (id) => {
+    if (!window.confirm('Delete this education entry?')) return;
+    await supabase.from('education').delete().eq('id', id);
+    fetchEducation();
+  };
+
+  const handleEducationSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      let uploadedLogoUrl = e_logoUrl;
+      if (e_logoFile) uploadedLogoUrl = await uploadFile(e_logoFile, 'logos');
+      const payload = {
+        institution: e_institution,
+        degree: e_degree,
+        field_of_study: e_field || null,
+        start_year: e_startYear,
+        end_year: e_endYear || null,
+        grade: e_grade || null,
+        board_name: e_boardName || null,
+        description: e_description || null,
+        logo_url: uploadedLogoUrl || null,
+      };
+      if (e_editingId) await supabase.from('education').update(payload).eq('id', e_editingId);
+      else await supabase.from('education').insert(payload);
+      resetEducationForm(); fetchEducation();
+    } catch (err) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
   // ================= SKILL HANDLERS =================
   const resetSkillForm = () => {
     setSEditingId(null); setSName(''); setSIconFile(null); setSIconUrl(''); setSError('');
@@ -480,6 +558,27 @@ export default function AdminDashboard() {
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <h1 className="text-xl lg:text-2xl font-extrabold text-black">Portfolio Admin</h1>
           <div className="flex items-center gap-3">
+            {/* Session countdown timer */}
+            {(() => {
+              const m = Math.floor(secondsLeft / 60);
+              const s = secondsLeft % 60;
+              const urgent = secondsLeft < 60;
+              const warn   = secondsLeft < 120;
+              return (
+                <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono border transition-all ${
+                  urgent ? 'bg-red-50 text-red-500 border-red-200' :
+                  warn   ? 'bg-amber-50 text-amber-600 border-amber-200' :
+                           'bg-gray-100 text-gray-500 border-gray-200'
+                }`}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                    className={urgent ? 'animate-pulse' : ''}>
+                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  {String(m).padStart(2,'0')}:{String(s).padStart(2,'0')}
+                </div>
+              );
+            })()}
             <button onClick={() => navigate('/')} className="bg-gray-200 text-black px-4 py-2 rounded font-bold hover:bg-gray-300">View Site</button>
             <button onClick={handleLogout} className="bg-black text-white px-4 py-2 rounded font-bold flex items-center gap-2 hover:bg-gray-800">
               <FiLogOut /> Logout
@@ -491,6 +590,9 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto p-4 lg:p-10">
         {/* TABS */}
         <div className="flex gap-4 mb-8 border-b pb-4 overflow-x-auto">
+          <button onClick={() => setActiveTab('education')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'education' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+            Manage Education
+          </button>
           <button onClick={() => setActiveTab('projects')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'projects' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Projects
           </button>
@@ -1230,6 +1332,99 @@ export default function AdminDashboard() {
               </div>
             )}
 
+          </div>
+        )}
+        {/* EDUCATION TAB */}
+        {activeTab === 'education' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            {/* Form */}
+            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
+              <h2 className="text-xl font-bold mb-6">{e_editingId ? 'Edit Education' : 'Add Education'}</h2>
+              <form onSubmit={handleEducationSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Institution *</label>
+                  <input required type="text" value={e_institution} onChange={e => setEInstitution(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="e.g. IIT Bombay" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Degree *</label>
+                  <input required type="text" value={e_degree} onChange={e => setEDegree(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="e.g. B.Tech, M.Sc" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Field of Study</label>
+                  <input type="text" value={e_field} onChange={e => setEField(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="e.g. Computer Science" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Start Year *</label>
+                    <input required type="text" value={e_startYear} onChange={e => setEStartYear(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="2022" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">End Year</label>
+                    <input type="text" value={e_endYear} onChange={e => setEEndYear(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="2026 or leave blank" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Grade / CGPA</label>
+                    <input type="text" value={e_grade} onChange={e => setEGrade(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="e.g. 8.5 CGPA" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Board Name</label>
+                    <input type="text" value={e_boardName} onChange={e => setEBoardName(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="e.g. CBSE, ICSE" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Description</label>
+                  <textarea rows="4" value={e_description} onChange={e => setEDescription(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="Key activities, achievements..." />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Institution Logo</label>
+                  <input type="file" accept="image/*" onChange={e => setELogoFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                  {e_logoUrl && !e_logoFile && <img src={e_logoUrl} alt="logo" className="mt-2 h-10 object-contain" />}
+                </div>
+                <div className="flex gap-2 pt-2">
+                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                    {formLoading ? 'Saving...' : (e_editingId ? 'Update' : 'Add')}
+                  </button>
+                  {e_editingId && (
+                    <button type="button" onClick={resetEducationForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">Cancel</button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            {/* List */}
+            <div className="lg:col-span-2">
+              <h2 className="text-xl font-bold mb-6">Education Entries</h2>
+              {loading ? <p>Loading...</p> : (
+                <div className="space-y-4">
+                  {educations.map(edu => (
+                    <div key={edu.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
+                      <div className="flex gap-4 flex-1 min-w-0">
+                        {edu.logo_url ? (
+                          <img src={edu.logo_url} alt="logo" className="w-12 h-12 object-contain shrink-0 rounded" />
+                        ) : (
+                          <div className="w-12 h-12 bg-black text-white rounded-lg flex items-center justify-center font-extrabold text-lg shrink-0">
+                            {edu.institution.charAt(0)}
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-lg leading-tight">{edu.institution}</h3>
+                          <p className="text-gray-500 text-sm font-semibold">{edu.degree} {edu.field_of_study && `— ${edu.field_of_study}`}</p>
+                          <p className="text-gray-400 text-xs mt-1">{edu.start_year} – {edu.end_year || 'Present'} {edu.grade && `• ${edu.grade}`} {edu.board_name && `• ${edu.board_name}`}</p>
+                          {edu.description && <p className="text-gray-600 text-sm mt-2 whitespace-pre-wrap line-clamp-2">{edu.description}</p>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button onClick={() => editEducation(edu)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 /></button>
+                        <button onClick={() => deleteEducation(edu.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 /></button>
+                      </div>
+                    </div>
+                  ))}
+                  {educations.length === 0 && <p className="text-gray-500">No education entries yet. Add one!</p>}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

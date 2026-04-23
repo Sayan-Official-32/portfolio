@@ -55,7 +55,7 @@ export default function Home() {
             </motion.h2>
 
             <motion.h2 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
-              <span className="font-extrabold">Mchine Learning</span>{" "}
+              <span className="font-extrabold">Machine Learning</span>{" "}
               <span
                 className="text-white font-extrabold"
                 style={{ WebkitTextStroke: "1px black" }}

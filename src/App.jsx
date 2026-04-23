@@ -8,6 +8,7 @@ import Skills from './components/Skills'
 import Experience from './components/Experience'
 import Certifications from './components/Certifications'
 import Contact from './components/Contact'
+import Education from './components/Education'
 import Footer from './components/Footer'
 import CustomCursor from './utils/CursorAnimation'
 import AdminLogin from './pages/AdminLogin'
@@ -25,7 +26,9 @@ function Portfolio() {
       
       {/* 1. Home / Intro */}
       <Home />
-      {/* 2. About / ML Journey */}
+      {/* 2. Education */}
+      <Education />
+      {/* 3. About / ML Journey */}
       <About />
       {/* 3. Projects */}
       <Projects />

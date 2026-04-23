@@ -167,7 +167,7 @@ export default function Navbar() {
         />
 
         <ul className="hidden lg:flex items-center gap-x-6 font-semibold text-sm">
-          {["home", "about", "projects", "skills", "experience", "certifications", "contact"].map((section) => (
+          {["home", "education", "about", "projects", "skills", "experience", "certifications", "contact"].map((section) => (
             <motion.li
               key={section}
               className="group"
@@ -216,7 +216,7 @@ export default function Navbar() {
               <HiX />
             </button>
             <ul className="flex flex-col items-start ml-16 mt-28 h-full gap-y-6 font-semibold">
-              {["home", "about", "projects", "skills", "experience", "certifications", "contact"].map((section) => (
+              {["home", "education", "about", "projects", "skills", "experience", "certifications", "contact"].map((section) => (
                 <motion.li
                   key={section}
                   className="border-b"
