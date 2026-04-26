@@ -34,13 +34,13 @@ export default function Education() {
     <div className="bg-black px-5 lg:px-28 py-12 lg:py-20" id="education">
       {/* Header */}
       <motion.h2
-        className="text-2xl lg:text-4xl text-center text-white"
+        className="text-2xl lg:text-4xl text-center text-white font-medium"
         initial={{ opacity: 0, y: -20 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7 }}
         viewport={{ once: true }}
       >
-        My <span className="font-extrabold">Education</span>
+        My <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">Education</span>
       </motion.h2>
 
       <motion.p
@@ -66,7 +66,7 @@ export default function Education() {
           viewport={{ once: true, margin: '-60px' }}
         >
           {/* Vertical timeline line with gradient fade */}
-          <div className="absolute left-5 lg:left-1/2 top-0 h-full w-[2px] bg-gradient-to-b from-black via-white/20 to-black -translate-x-1/2 hidden sm:block" />
+          <div className="absolute left-5 lg:left-1/2 top-0 h-full w-[2px] bg-gradient-to-b from-transparent via-cyan-500/50 to-transparent -translate-x-1/2 hidden sm:block" />
 
           <div className="flex flex-col gap-10 lg:gap-16">
             {educations.map((edu, index) => {
@@ -80,11 +80,11 @@ export default function Education() {
                   }`}
                 >
                   {/* Glowing Timeline dot */}
-                  <div className="hidden sm:flex absolute left-5 lg:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-4 border-black shadow-[0_0_15px_rgba(255,255,255,0.8)] top-6 z-10" />
+                  <div className="hidden sm:flex absolute left-5 lg:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-cyan-400 border-4 border-[#050505] shadow-[0_0_15px_rgba(34,211,238,0.8)] top-6 z-10" />
 
                   {/* Glassmorphic Card */}
                   <motion.div
-                    className={`w-full lg:w-[calc(50%-3rem)] bg-[#0A0A0A] border border-white/10 rounded-2xl p-6 lg:p-8 backdrop-blur-sm shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:bg-[#121212] hover:border-white/30 hover:shadow-[0_0_40px_rgba(255,255,255,0.08)] transition-all duration-300 group relative overflow-hidden ${
+                    className={`w-full lg:w-[calc(50%-3rem)] bg-white/5 border border-white/10 rounded-2xl p-6 lg:p-8 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:bg-white/10 hover:border-cyan-400/50 hover:shadow-[0_0_40px_rgba(34,211,238,0.15)] transition-all duration-300 group relative overflow-hidden ${
                       isEven ? 'lg:ml-auto' : 'lg:mr-auto'
                     }`}
                     whileHover={{ y: -4 }}
@@ -106,20 +106,20 @@ export default function Education() {
                       )}
 
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-extrabold text-lg lg:text-xl text-white leading-tight">
+                        <h3 className="font-extrabold text-lg lg:text-xl text-white leading-tight group-hover:text-cyan-300 transition-colors">
                           {edu.institution}
                         </h3>
                         <p className="text-[#D4D4D8] font-semibold text-sm mt-0.5">
                           {edu.degree}
                           {edu.field_of_study && (
-                            <span className="text-[#71717A]"> &mdash; {edu.field_of_study}</span>
+                            <span className="text-[#A1A1AA]"> &mdash; {edu.field_of_study}</span>
                           )}
                         </p>
                       </div>
 
                       {/* Highlighted Year badge */}
                       <div className="shrink-0">
-                        <span className="inline-block text-xs font-bold bg-white text-black px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(255,255,255,0.3)] whitespace-nowrap">
+                        <span className="inline-block text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(34,211,238,0.2)] whitespace-nowrap">
                           {edu.start_year} &ndash; {edu.end_year || 'Present'}
                         </span>
                       </div>

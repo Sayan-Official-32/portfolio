@@ -20,7 +20,7 @@ import LibraryBrowser from './pages/LibraryBrowser'
 
 function Portfolio() {
   return (
-    <div className='font-sora scroll-smooth overflow-x-hidden'>
+    <div className='font-sora scroll-smooth overflow-x-hidden text-black selection:bg-cyan-500/30'>
       <CustomCursor/>
       <Navbar />
       

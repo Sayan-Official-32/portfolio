@@ -50,16 +50,16 @@ export default function Contact() {
       initial={{ opacity: 0 }}
       animate={isInView ? { opacity: 1 } : { opacity: 0 }}
       transition={{ duration: 0.8 }}
-      className='lg:my-16 lg:px-28 my-8 px-5'
+      className='bg-white lg:py-16 lg:px-28 py-8 px-5'
       id='contact'
     >
       <motion.h2
         initial={{ y: -50, opacity: 0 }}
         animate={isInView ? { y: 0, opacity: 1 } : { opacity: 0 }}
         transition={{ duration: 0.8 }}
-        className='text-2xl lg:text-4xl text-center'
+        className='text-2xl lg:text-4xl text-center text-black font-medium tracking-tight'
       >
-        Contact <span className='font-extrabold'>Me</span>
+        Contact <span className='font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-cyan-500'>Me</span>
       </motion.h2>
 
       <div className='flex justify-between items-center mt-8 lg:mt-16 flex-col lg:flex-row'>
@@ -75,7 +75,7 @@ export default function Contact() {
           >
 
             <input
-              className="border-2 px-5 py-3 border-black rounded placeholder:text-[#71717A] text-sm w-full"
+              className="bg-black/5 border border-black/10 px-5 py-3 rounded-lg placeholder:text-gray-500 text-sm w-full focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all text-black"
               type="text"
               name="name"
               placeholder="Your name"
@@ -83,7 +83,7 @@ export default function Contact() {
             />
 
             <input
-              className="border-2 px-5 py-3 border-black rounded placeholder:text-[#71717A] text-sm w-full"
+              className="bg-black/5 border border-black/10 px-5 py-3 rounded-lg placeholder:text-gray-500 text-sm w-full focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all text-black"
               type="email"
               name="email"
               placeholder="Email"
@@ -91,14 +91,14 @@ export default function Contact() {
             />
 
             <input
-              className="border-2 px-5 py-3 border-black rounded placeholder:text-[#71717A] text-sm w-full"
+              className="bg-black/5 border border-black/10 px-5 py-3 rounded-lg placeholder:text-gray-500 text-sm w-full focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all text-black"
               type="text"
               name="website"
               placeholder="Your website (If exists)"
             />
 
             <textarea
-              className="resize-none border-2 px-5 py-3 h-32 border-black placeholder:text-[#71717A] rounded text-sm w-full"
+              className="bg-black/5 border border-black/10 resize-none px-5 py-3 h-32 placeholder:text-gray-500 rounded-lg text-sm w-full focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all text-black"
               name="message"
               placeholder="How can I help?*"
               required
@@ -113,7 +113,7 @@ export default function Contact() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 type="submit"
-                className="bg-black text-white px-3 py-2 rounded flex items-center justify-center gap-x-3 font-medium w-[40%] hover:shadow-lg"
+                className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-3 py-3 rounded-lg flex items-center justify-center gap-x-3 font-bold w-[40%] hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all"
               >
                 {result === "Sending...." ? "Sending..." : "Get In Touch"}
               </motion.button>
@@ -125,8 +125,8 @@ export default function Contact() {
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-white p-2 lg:p-3 rounded border-2 border-black"
-                      whileHover={{ scale: 1.1, backgroundColor: "#000", color: "#fff" }}
+                      className="bg-black/5 p-2 lg:p-3 rounded-lg border border-black/10 hover:border-cyan-500 text-black"
+                      whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.8)", color: "#0ea5e9", boxShadow: "0 0 15px rgba(14,165,233,0.3)" }}
                       whileTap={{ scale: 0.9 }}
                     >
                       <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
@@ -147,19 +147,19 @@ export default function Contact() {
           className='lg:w-1/2'
         >
           <div className='font-extrabold text-2xl lg:text-5xl mt-5 lg:mt-0 space-y-1 lg:space-y-3'>
-            <h2>Let's <span className='text-white' style={{ WebkitTextStroke: '1px black' }}>talk</span> for</h2>
+            <h2>Let's <span className='text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400'>talk</span> for</h2>
             <h2>Something special</h2>
           </div>
 
-          <p className='text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-6'>I seek to push the limits of creativity to create high-engaging, user-friendly, and memorable interactive experiences.</p>
+          <p className='text-gray-600 text-sm/6 lg:text-base mt-3 lg:mt-6'>I seek to push the limits of creativity to create high-engaging, user-friendly, and memorable interactive experiences.</p>
 
           <div className='font-semibold text-sm lg:text-xl flex flex-col mt-6 gap-2 lg:gap-4'>
             <motion.a
               whileHover={{ x: 5 }}
-              className='flex items-center gap-2 group'
+              className='flex items-center gap-2 group hover:text-cyan-300 transition-colors'
               href="mailto:paulsayan0685@gmail.com"
             >
-              <span className='border-2 transition-all border-transparent group-hover:border-black rounded-full p-1'>
+              <span className='border border-white/10 group-hover:border-cyan-400 group-hover:shadow-[0_0_10px_rgba(34,211,238,0.5)] rounded-full p-2 bg-white/5 transition-all'>
                 <IoMdMail className="w-4 h-4 lg:w-5 lg:h-5" />
               </span>
               paulsayan0685@gmail.com
@@ -167,10 +167,10 @@ export default function Contact() {
 
             <motion.a
               whileHover={{ x: 5 }}
-              className='flex items-center gap-2 group'
+              className='flex items-center gap-2 group hover:text-cyan-300 transition-colors'
               href="tele:+911234567890"
             >
-              <span className='border-2 transition-all border-transparent group-hover:border-black rounded-full p-[5px]'>
+              <span className='border border-black/10 group-hover:border-cyan-500 group-hover:shadow-[0_0_10px_rgba(14,165,233,0.3)] rounded-full p-2 bg-black/5 transition-all text-black group-hover:text-cyan-600'>
                 <FaPhone className="w-3 h-3 lg:w-4 lg:h-4" />
               </span>
               +91 9134336227

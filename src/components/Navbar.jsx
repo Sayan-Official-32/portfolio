@@ -68,13 +68,12 @@ const StyledWrapper = styled.div`
   button {
     position: relative;
     padding: 10px 25px;
-    background: #000000ff;
-    font-size: 20px;
+    background: #000;
+    font-size: 16px;
     font-weight: 600;
-    color: #ffffffff;
-    box-shadow: 0px 0px 10px 0px rgba(73, 72, 72, 1);
+    color: #fff;
     border-radius: 10px;
-    border: none;
+    border: 1px solid #000;
     transition: all 0.3s ease-in-out;
     cursor: pointer;
   }
@@ -91,8 +90,9 @@ const StyledWrapper = styled.div`
   .star-5 { top: 25%; left: 45%; width: 15px;}
   .star-6 { top: 5%; left: 50%; width: 5px;}
   button:hover {
-    background: #ffffffff;
-    color: #000000ff;
+    background: rgba(14, 165, 233, 0.1);
+    color: #000;
+    box-shadow: 0 0 20px rgba(14, 165, 233, 0.2);
   }
   button:hover .star-1 {top: -20%; left: -20%; width: 20px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
   button:hover .star-2 {top: 35%; left: -25%; width: 15px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
@@ -100,7 +100,7 @@ const StyledWrapper = styled.div`
   button:hover .star-4 {top: -25%; left: 105%; width: 20px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
   button:hover .star-5 {top: 30%; left: 115%; width: 15px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
   button:hover .star-6 {top: 80%; left: 105%; width: 10px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  .fil0 { fill: #424242ff; }
+  .fil0 { fill: #0ea5e9; }
 `;
 
 export default function Navbar() {
@@ -154,7 +154,7 @@ export default function Navbar() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className={`fixed lg:px-28 px-5 top-0 left-0 w-full z-50 bg-white p-5 transition-shadow duration-300 ${hasShadow ? "shadow-md" : "shadow-none"}`}
+      className={`fixed lg:px-28 px-5 top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md text-black ${hasShadow ? "bg-white/95 shadow-md border-b border-gray-200 py-4" : "bg-white py-5"}`}
     >
       <div className="container mx-auto flex justify-between items-center">
         <motion.img
@@ -177,7 +177,7 @@ export default function Navbar() {
                 {section.charAt(0).toUpperCase() + section.slice(1)}
               </button>
               <motion.span
-                className="w-0 transition-all duration-300 group-hover:w-full h-[2px] bg-black flex"
+                className="w-0 transition-all duration-300 group-hover:w-full h-[2px] bg-gradient-to-r from-cyan-400 to-purple-400 mt-1 block"
                 layout
               ></motion.span>
             </motion.li>
@@ -207,10 +207,10 @@ export default function Navbar() {
             animate={{ y: 0 }}
             exit={{ y: "-100%" }}
             transition={{ duration: 0.3 }}
-            className="lg:hidden fixed top-0 right-0 h-full w-full bg-white shadow"
+            className="lg:hidden fixed top-0 right-0 h-full w-full bg-white text-black z-50 shadow-2xl"
           >
             <button
-              className="absolute top-5 right-5 text-2xl"
+              className="absolute top-5 right-5 text-3xl hover:text-cyan-500 transition-colors"
               onClick={() => setIsOpen(false)}
             >
               <HiX />
