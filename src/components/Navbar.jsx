@@ -100,7 +100,8 @@ const StyledWrapper = styled.div`
   button:hover .star-4 {top: -25%; left: 105%; width: 20px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
   button:hover .star-5 {top: 30%; left: 115%; width: 15px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
   button:hover .star-6 {top: 80%; left: 105%; width: 10px; filter: drop-shadow(0 0 10px #000000ff); z-index: 2;}
-  .fil0 { fill: #0ea5e9; }
+  .fil0 { fill: #0ea5e9; transition: fill 0.3s ease; }
+  button:hover .fil0 { fill: #000; }
 `;
 
 export default function Navbar() {

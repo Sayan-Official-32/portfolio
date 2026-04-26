@@ -125,8 +125,8 @@ export default function Contact() {
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-black/5 p-2 lg:p-3 rounded-lg border border-black/10 hover:border-cyan-500 text-black"
-                      whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.8)", color: "#0ea5e9", boxShadow: "0 0 15px rgba(14,165,233,0.3)" }}
+                      className="bg-neutral-900 p-3 lg:p-4 rounded-xl border border-neutral-800 text-white shadow-lg shadow-black/10"
+                      whileHover={{ scale: 1.15, borderColor: "#0ea5e9", color: "#0ea5e9", boxShadow: "0 0 25px rgba(14, 165, 233, 0.4)" }}
                       whileTap={{ scale: 0.9 }}
                     >
                       <Icon className="w-4 h-4 lg:w-5 lg:h-5" />

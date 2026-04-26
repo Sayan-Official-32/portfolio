@@ -99,7 +99,7 @@ export default function Certifications() {
           <div className="col-span-full flex justify-center mt-8">
             <button
               onClick={() => setShowAll(!showAll)}
-              className="bg-transparent border border-cyan-400 text-cyan-300 px-8 py-3 rounded-lg font-bold hover:bg-cyan-400 hover:text-black hover:shadow-[0_0_20px_rgba(34,211,238,0.5)] transition-all duration-300 tracking-wide"
+              className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-10 py-4 rounded-xl font-bold hover:shadow-[0_0_25px_rgba(34,211,238,0.5)] hover:scale-105 transition-all duration-300 tracking-wider shadow-xl"
             >
               {showAll ? "Show Less" : "Show More"}
             </button>
