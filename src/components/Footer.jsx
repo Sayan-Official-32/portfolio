@@ -6,20 +6,20 @@ import { SiX } from 'react-icons/si';
 import { BiLogoGmail } from 'react-icons/bi';
 
 const socialLinks = [
-  { icon: BiLogoGmail,     url: "mailto:paulsayan0685@gmail.com",                             label: "Email",     external: false },
-  { icon: IoLogoLinkedin,  url: "https://www.linkedin.com/in/sayan-paul-562497284",            label: "LinkedIn",  external: true  },
-  { icon: SiX,             url: "https://x.com/SayanPaul0685",                                label: "X",         external: true  },
-  { icon: BsGithub,        url: "https://github.com/Sayan-Official-32",                        label: "GitHub",    external: true  },
-  { icon: IoLogoInstagram, url: "https://www.instagram.com/sayanpaul7455",                     label: "Instagram", external: true  },
+  { icon: BiLogoGmail, url: "mailto:paulsayan0685@gmail.com", label: "Email", external: false },
+  { icon: IoLogoLinkedin, url: "https://www.linkedin.com/in/sayan-paul-562497284", label: "LinkedIn", external: true },
+  { icon: SiX, url: "https://x.com/SayanPaul0685", label: "X", external: true },
+  { icon: BsGithub, url: "https://github.com/Sayan-Official-32", label: "GitHub", external: true },
+  { icon: IoLogoInstagram, url: "https://www.instagram.com/sayanpaul7455", label: "Instagram", external: true },
 ];
 
 const navLinks = [
-  { label: "Home",          id: "home"          },
-  { label: "About",         id: "about"         },
-  { label: "Projects",      id: "projects"      },
-  { label: "Skills",        id: "skills"        },
-  { label: "Certifications",id: "certifications"},
-  { label: "Contact",       id: "contact"       },
+  { label: "Home", id: "home" },
+  { label: "About", id: "about" },
+  { label: "Projects", id: "projects" },
+  { label: "Skills", id: "skills" },
+  { label: "Certifications", id: "certifications" },
+  { label: "Contact", id: "contact" },
 ];
 
 export default function Footer() {
