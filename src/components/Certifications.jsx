@@ -101,7 +101,7 @@ export default function Certifications() {
               onClick={() => setShowAll(!showAll)}
               className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-10 py-4 rounded-xl font-bold hover:shadow-[0_0_25px_rgba(34,211,238,0.5)] hover:scale-105 transition-all duration-300 tracking-wider shadow-xl"
             >
-              {showAll ? "Show Less" : "Show More"}
+              {showAll ? "Show Less" : "Show More . . "}
             </button>
           </div>
         )}

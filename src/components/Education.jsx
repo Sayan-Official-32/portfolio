@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { FaUserGraduate } from 'react-icons/fa';
 import { supabase } from '../utils/supabase';
 
 export default function Education() {
@@ -54,9 +55,34 @@ export default function Education() {
       </motion.p>
 
       {loading ? (
-        <p className="text-center text-[#71717A] mt-16 italic">Loading education...</p>
+        <div className="flex flex-col items-center justify-center mt-16 mb-8 py-10 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm max-w-3xl mx-auto shadow-2xl relative overflow-hidden">
+           <div className="w-12 h-12 border-4 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin mb-6"></div>
+           <p className="text-white font-bold tracking-widest uppercase text-sm">Synchronizing Timeline...</p>
+        </div>
       ) : educations.length === 0 ? (
-        <p className="text-center text-[#71717A] mt-16 italic">Education details coming soon.</p>
+        <motion.div 
+          className="flex flex-col items-center justify-center mt-16 mb-12 p-12 lg:p-20 bg-white/5 border border-white/10 rounded-3xl backdrop-blur-md max-w-3xl mx-auto shadow-[0_0_40px_rgba(34,211,238,0.1)] relative overflow-hidden group"
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 100, damping: 15 }}
+          viewport={{ once: true }}
+        >
+          {/* Ambient colorful glowing ORBs in the background */}
+          <div className="absolute top-0 right-[-10%] w-64 h-64 bg-cyan-500/20 blur-[100px] rounded-full pointer-events-none group-hover:bg-cyan-500/30 transition-colors duration-700" />
+          <div className="absolute bottom-[-10%] left-[-10%] w-64 h-64 bg-purple-500/20 blur-[100px] rounded-full pointer-events-none group-hover:bg-purple-500/30 transition-colors duration-700" />
+          
+          <div className="bg-black/20 p-6 rounded-full border border-white/10 mb-8 shadow-inner relative">
+             <FaUserGraduate className="text-6xl text-white/70 drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] group-hover:text-cyan-300 transition-colors duration-500" />
+             <div className="absolute inset-0 bg-cyan-400/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+          </div>
+          
+          <h3 className="text-3xl lg:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400 mb-4 text-center">
+            Journey Unwritten
+          </h3>
+          <p className="text-[#A1A1AA] text-center text-sm lg:text-base max-w-lg leading-relaxed">
+            I am currently configuring my academic timeline. Check back soon for an interactive look into the milestones that shaped my foundation in tech!
+          </p>
+        </motion.div>
       ) : (
         <motion.div
           className="mt-12 lg:mt-16 relative"
