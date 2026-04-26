@@ -6,6 +6,7 @@ import { BsGithub } from "react-icons/bs";
 import { TypeAnimation } from "react-type-animation";
 import { SiX } from "react-icons/si";
 import { TbArrowRight } from "react-icons/tb";
+import { MdWorkOutline } from "react-icons/md";
 
 export default function Home() {
   // Array of social media data
@@ -47,14 +48,40 @@ export default function Home() {
               },
             }}
           >
-            {/* Open to Work Badge */}
-            <motion.span
-              variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
-              className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/30 text-green-600 text-xs font-bold px-3 py-1.5 rounded-full w-fit"
+            {/* ── Open to Opportunities Badge ── */}
+            <motion.div
+              variants={{ hidden: { opacity: 0, scale: 0.8, y: 10 }, visible: { opacity: 1, scale: 1, y: 0 } }}
+              transition={{ type: "spring", stiffness: 200, damping: 16 }}
+              className="w-fit"
             >
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              Open to Opportunities
-            </motion.span>
+              {/* Outer glow ring */}
+              <div className="relative p-[2px] rounded-full bg-gradient-to-r from-green-400 via-cyan-400 to-green-400 shadow-[0_0_20px_rgba(74,222,128,0.5)] hover:shadow-[0_0_30px_rgba(74,222,128,0.75)] transition-shadow duration-500">
+                {/* Inner pill */}
+                <div className="relative flex items-center gap-2.5 bg-white rounded-full px-4 py-2 overflow-hidden">
+
+                  {/* Shimmer sweep */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-green-100/80 to-transparent -skew-x-12"
+                    animate={{ x: ["-120%", "220%"] }}
+                    transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 1.8, ease: "easeInOut" }}
+                  />
+
+                  {/* Pulsing dot */}
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500" />
+                  </span>
+
+                  {/* Work icon */}
+                  <MdWorkOutline className="text-green-600 w-3.5 h-3.5 shrink-0" />
+
+                  {/* Text */}
+                  <span className="text-xs font-extrabold tracking-wide text-green-700 whitespace-nowrap">
+                    Open to Opportunities
+                  </span>
+                </div>
+              </div>
+            </motion.div>
 
             <motion.h2 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
               Hello,{" "}
