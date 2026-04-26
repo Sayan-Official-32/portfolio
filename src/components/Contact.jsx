@@ -146,20 +146,20 @@ export default function Contact() {
           transition={{ duration: 0.8 }}
           className='lg:w-1/2'
         >
-          <div className='font-extrabold text-2xl lg:text-5xl mt-5 lg:mt-0 space-y-1 lg:space-y-3'>
-            <h2>Let's <span className='text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400'>talk</span> for</h2>
+          <div className='font-extrabold text-2xl lg:text-5xl mt-5 lg:mt-0 space-y-1 lg:space-y-3 text-black'>
+            <h2>Let's <span className='text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-600'>talk</span> for</h2>
             <h2>Something special</h2>
           </div>
 
-          <p className='text-gray-600 text-sm/6 lg:text-base mt-3 lg:mt-6'>I seek to push the limits of creativity to create high-engaging, user-friendly, and memorable interactive experiences.</p>
+          <p className='text-gray-500 text-sm/6 lg:text-base mt-3 lg:mt-6'>I seek to push the limits of creativity to create high-engaging, user-friendly, and memorable interactive experiences.</p>
 
           <div className='font-semibold text-sm lg:text-xl flex flex-col mt-6 gap-2 lg:gap-4'>
             <motion.a
               whileHover={{ x: 5 }}
-              className='flex items-center gap-2 group hover:text-cyan-300 transition-colors'
+              className='flex items-center gap-2 group text-black hover:text-cyan-600 transition-colors'
               href="mailto:paulsayan0685@gmail.com"
             >
-              <span className='border border-white/10 group-hover:border-cyan-400 group-hover:shadow-[0_0_10px_rgba(34,211,238,0.5)] rounded-full p-2 bg-white/5 transition-all'>
+              <span className='border border-black/10 group-hover:border-cyan-500 group-hover:shadow-[0_0_10px_rgba(14,165,233,0.3)] rounded-full p-2 bg-black/5 transition-all text-black group-hover:text-cyan-600'>
                 <IoMdMail className="w-4 h-4 lg:w-5 lg:h-5" />
               </span>
               paulsayan0685@gmail.com
@@ -167,8 +167,8 @@ export default function Contact() {
 
             <motion.a
               whileHover={{ x: 5 }}
-              className='flex items-center gap-2 group hover:text-cyan-300 transition-colors'
-              href="tele:+911234567890"
+              className='flex items-center gap-2 group text-black hover:text-cyan-600 transition-colors'
+              href="tel:+919134336227"
             >
               <span className='border border-black/10 group-hover:border-cyan-500 group-hover:shadow-[0_0_10px_rgba(14,165,233,0.3)] rounded-full p-2 bg-black/5 transition-all text-black group-hover:text-cyan-600'>
                 <FaPhone className="w-3 h-3 lg:w-4 lg:h-4" />

@@ -82,7 +82,7 @@ export default function Certifications() {
 
             {cert.credential_url && (
               <div className="mt-5 pt-5 border-t border-black/10">
-                <a href={cert.credential_url} target="_blank" rel="noopener noreferrer" className="text-sm font-bold bg-black/5 border border-black/20 text-black px-5 py-2.5 rounded-lg inline-block hover:bg-black hover:text-white transition-all">
+                <a href={cert.credential_url} target="_blank" rel="noopener noreferrer" className="text-sm font-bold bg-black/5 border border-black/20 text-black px-5 py-2.5 rounded-lg inline-block hover:bg-gradient-to-r hover:from-cyan-500 hover:to-purple-600 hover:text-white hover:border-transparent hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] transition-all duration-300">
                   Verify Credential &rarr;
                 </a>
               </div>

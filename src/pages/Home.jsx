@@ -5,17 +5,23 @@ import { BiLogoGmail } from "react-icons/bi";
 import { BsGithub } from "react-icons/bs";
 import { TypeAnimation } from "react-type-animation";
 import { SiX } from "react-icons/si";
+import { TbArrowRight } from "react-icons/tb";
 
 export default function Home() {
   // Array of social media data
   const socialLinks = [
-    { icon: BiLogoGmail, url: "mailto:aicoder001@gmail.com" },
+    { icon: BiLogoGmail, url: "mailto:paulsayan0685@gmail.com" },
     { icon: IoLogoLinkedin, url: "https://www.linkedin.com/in/sayan-paul-562497284" },
     { icon: SiX, url: "https://x.com/SayanPaul0685" },
     { icon: BsGithub, url: "https://github.com/Sayan-Official-32" },
     { icon: IoLogoFacebook , url: "https://www.facebook.com/share/1BZnjpDUXE/" }, 
     { icon: IoLogoInstagram , url: "https://www.instagram.com/sayanpaul7455" }, 
   ];
+
+  const scrollToProjects = () => {
+    const section = document.getElementById("projects");
+    if (section) window.scrollTo({ top: section.offsetTop - 110, behavior: "smooth" });
+  };
 
   return (
     <div className="bg-white text-black mt-20 min-h-[calc(100vh-80px)] flex items-center justify-center lg:mb-24 mb-12" id="home">
@@ -41,6 +47,15 @@ export default function Home() {
               },
             }}
           >
+            {/* Open to Work Badge */}
+            <motion.span
+              variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
+              className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/30 text-green-600 text-xs font-bold px-3 py-1.5 rounded-full w-fit"
+            >
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+              Open to Opportunities
+            </motion.span>
+
             <motion.h2 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
               Hello,{" "}
               <TypeAnimation
@@ -103,6 +118,19 @@ export default function Home() {
               </motion.a>
             ))}
           </motion.div>
+
+          {/* CTA Button */}
+          <motion.button
+            onClick={scrollToProjects}
+            className="mt-6 lg:mt-8 inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:scale-105 transition-all duration-300"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1, duration: 0.8 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            View My Projects <TbArrowRight size={18} />
+          </motion.button>
         </motion.div>
 
         {/* Right Side Image Section */}

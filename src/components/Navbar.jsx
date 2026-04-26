@@ -168,7 +168,7 @@ export default function Navbar() {
         />
 
         <ul className="hidden lg:flex items-center gap-x-6 font-semibold text-sm">
-          {["home", "education", "about", "projects", "skills", "experience", "certifications", "contact"].map((section) => (
+          {["home", "about", "projects", "skills", "certifications", "contact"].map((section) => (
             <motion.li
               key={section}
               className="group"

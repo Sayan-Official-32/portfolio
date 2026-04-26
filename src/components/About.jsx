@@ -30,18 +30,19 @@ export default function About() {
         </h2>
 
         <p className="text-gray-600 text-sm/6 lg:text-base mt-5 lg:mt-10">
-          I am a passionate Machine Learning enthusiast working towards becoming a Machine Learning Engineer. I have hands-on experience with Python, data preprocessing, exploratory data analysis, and building machine learning models.
+          My journey into Machine Learning started with a simple curiosity — <span className="text-black font-semibold">why do patterns in data always tell a story?</span> That question led me deep into Python, statistics, and the elegant mathematics behind predictive models. Today I turn that curiosity into code every single day.
         </p>
 
         <p className="text-gray-600 text-sm/6 lg:text-base mt-3 lg:mt-5">
-          I enjoy understanding data, cleaning it, and transforming it into meaningful insights that can drive intelligent decision-making. I am particularly interested in applying machine learning techniques to real-world problems and improving model performance through experimentation.
+          I specialize in the full ML workflow: data wrangling, feature engineering, model building, and evaluation. I enjoy the unglamorous work of cleaning messy datasets just as much as the excitement of watching a model converge and beat a baseline.
         </p>
 
         <p className="text-gray-600 text-sm/6 lg:text-base mt-3 lg:mt-5">
-          My goal is to continuously learn, build practical ML projects, and grow as a problem-solver in the field of Artificial Intelligence and Data Science.
+          My target is to build ML systems that are not just accurate, but <span className="text-purple-600 font-semibold">explainable and production-ready</span> — because a model that nobody can deploy or trust is just a research artifact.
         </p>
+
         <p className="text-gray-600 text-sm/6 lg:text-base mt-3 lg:mt-5">
-          Beyond coding, I enjoy sharing insights on <span className="text-cyan-600 font-semibold">Linkedin</span>, and following the journey of <span className="text-purple-600 font-semibold">early-stage startups</span>. Feel free to follow me on <span className="text-cyan-600 font-semibold">Linkedin</span> or check out my projects on <span className="text-black font-semibold flex-inline items-center justify-center">GitHub</span>.
+          Outside of work I follow <span className="text-cyan-600 font-semibold">early-stage AI startups</span>, write about what I'm learning on <span className="text-cyan-600 font-semibold">LinkedIn</span>, and occasionally contribute to open-source projects. Always open to collaborations and conversations — find my work on <span className="text-black font-semibold">GitHub</span>.
         </p>
       </motion.div>
     </div>

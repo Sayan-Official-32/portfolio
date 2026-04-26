@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Navbar from './components/Navbar'
@@ -19,8 +19,23 @@ import LibraryLogin from './pages/LibraryLogin'
 import LibraryBrowser from './pages/LibraryBrowser'
 
 function Portfolio() {
+  // Scroll progress bar
+  useEffect(() => {
+    const bar = document.getElementById('scroll-progress');
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      if (bar) bar.style.width = pct + '%';
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <div className='font-sora scroll-smooth overflow-x-hidden text-black selection:bg-cyan-500/30'>
+      {/* Scroll Progress Bar */}
+      <div id="scroll-progress" />
       <CustomCursor/>
       <Navbar />
       
