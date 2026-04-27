@@ -31,7 +31,7 @@ export default function Experience() {
         transition={{ duration: 0.8 }}
         viewport={{ once: true }}
       >
-        My <span className="font-extrabold text-gemini">Experience</span>
+        My <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">Experience</span>
       </motion.h2>
 
       <p className="text-center text-[#D4D4D8] mt-4 mb-4 lg:mb-10 max-w-2xl mx-auto px-5 lg:px-0">

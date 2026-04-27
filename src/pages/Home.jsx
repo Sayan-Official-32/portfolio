@@ -109,7 +109,7 @@ export default function Home() {
             <motion.h2 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="text-black">
               <span className="font-extrabold">Machine Learning</span>{" "}
               <span
-                className="font-extrabold text-gemini"
+                className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-purple-600 to-cyan-500 animate-gradient-x"
               >
                 Engineer
               </span>
@@ -159,7 +159,7 @@ export default function Home() {
           {/* CTA Button */}
           <motion.button
             onClick={scrollToProjects}
-            className="mt-6 lg:mt-8 inline-flex items-center gap-2 bg-gemini text-white px-6 py-3 rounded-xl font-bold hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:scale-105 transition-all duration-300"
+            className="mt-6 lg:mt-8 inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:scale-105 transition-all duration-300"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.8 }}
