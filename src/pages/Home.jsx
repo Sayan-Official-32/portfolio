@@ -49,39 +49,49 @@ export default function Home() {
             }}
           >
             {/* ── Open to Opportunities Badge ── */}
-            <motion.div
+            <motion.button
+              onClick={() => {
+                const section = document.getElementById("contact");
+                if (section) window.scrollTo({ top: section.offsetTop - 110, behavior: "smooth" });
+              }}
               variants={{ hidden: { opacity: 0, scale: 0.8, y: 10 }, visible: { opacity: 1, scale: 1, y: 0 } }}
               transition={{ type: "spring", stiffness: 200, damping: 16 }}
-              className="w-fit"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="w-fit cursor-pointer outline-none group"
             >
-              {/* Outer glow ring */}
-              <div className="relative p-[2px] rounded-full bg-gradient-to-r from-green-400 via-cyan-400 to-green-400 shadow-[0_0_20px_rgba(74,222,128,0.5)] hover:shadow-[0_0_30px_rgba(74,222,128,0.75)] transition-shadow duration-500">
+              {/* Outer container with clipping for the spinning border */}
+              <div className="relative p-[2px] rounded-full overflow-hidden shadow-[0_0_20px_rgba(74,222,128,0.6)] group-hover:shadow-[0_0_30px_rgba(34,211,238,0.9)] transition-all duration-500 hover:-translate-y-0.5">
+                
+                {/* Spinning conic gradient layer */}
+                <div className="absolute inset-[-1000%] animate-[spin_2.5s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#4ade80_0%,#06b6d4_33%,#a855f7_66%,#4ade80_100%)] group-hover:bg-[conic-gradient(from_90deg_at_50%_50%,#06b6d4_0%,#a855f7_33%,#ec4899_66%,#06b6d4_100%)] transition-colors duration-500 opacity-90" />
+
                 {/* Inner pill */}
-                <div className="relative flex items-center gap-2.5 bg-white rounded-full px-4 py-2 overflow-hidden">
+                <div className="relative flex items-center gap-2.5 bg-white/95 backdrop-blur-md rounded-full px-4 py-2 overflow-hidden z-10 shadow-inner">
 
                   {/* Shimmer sweep */}
                   <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-green-100/80 to-transparent -skew-x-12"
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent -skew-x-12 opacity-50"
                     animate={{ x: ["-120%", "220%"] }}
                     transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 1.8, ease: "easeInOut" }}
                   />
 
-                  {/* Pulsing dot */}
-                  <span className="relative flex h-2.5 w-2.5 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500" />
+                  {/* Beautiful Glowing Dot */}
+                  <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
+                    <span className="animate-ping absolute inline-flex h-4 w-4 rounded-full bg-green-400 opacity-60 group-hover:bg-cyan-400 transition-colors" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-gradient-to-tr from-green-500 to-green-300 group-hover:from-cyan-500 group-hover:to-cyan-300 shadow-[0_0_8px_rgba(74,222,128,0.8)] group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all" />
                   </span>
 
                   {/* Work icon */}
-                  <MdWorkOutline className="text-green-600 w-3.5 h-3.5 shrink-0" />
+                  <MdWorkOutline className="text-green-600 group-hover:text-cyan-600 transition-colors w-4 h-4 shrink-0 drop-shadow-sm" />
 
                   {/* Text */}
-                  <span className="text-xs font-extrabold tracking-wide text-green-700 whitespace-nowrap">
+                  <span className="text-xs font-extrabold tracking-wide text-gray-800 whitespace-nowrap group-hover:text-gray-900 transition-colors drop-shadow-sm">
                     Open to Opportunities
                   </span>
                 </div>
               </div>
-            </motion.div>
+            </motion.button>
 
             <motion.h2 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
               Hello,{" "}
