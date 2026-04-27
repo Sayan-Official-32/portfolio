@@ -36,7 +36,7 @@ export default function Home() {
           transition={{ duration: 1, ease: "easeInOut" }}
         >
           <motion.div
-            className="text-2xl lg:text-5xl flex flex-col mt-8 lg:mt-0 gap-2 lg:gap-5 text-nowrap"
+            className="text-2xl lg:text-5xl flex flex-col mt-8 lg:mt-0 gap-2 lg:gap-5 whitespace-normal lg:whitespace-nowrap"
             initial="hidden"
             animate="visible"
             variants={{
@@ -136,7 +136,7 @@ export default function Home() {
 
           {/* Social Media Icons */}
           <motion.div
-            className="flex items-center gap-x-5 mt-10 lg:mt-14"
+            className="flex flex-wrap items-center gap-4 mt-10 lg:mt-14"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8, duration: 1 }}
@@ -177,8 +177,8 @@ export default function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: "easeInOut" }}
         >
-          <div className="relative inline-block w-full h-full max-w-full">
-            <img className="w-full h-auto" src="\assets\large-pic\hero-vector.png" alt="Hero Vector" />
+          <div className="relative inline-block w-full max-w-full max-h-[300px] lg:max-h-full overflow-hidden">
+            <img className="w-full max-h-[300px] lg:max-h-full object-contain" src="\assets\large-pic\hero-vector.png" alt="Hero Vector" />
             
             {/* 1. Realistic Volumetric Conic Light Beam casting down to the desk */}
             <div 

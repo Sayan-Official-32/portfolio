@@ -45,7 +45,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-8">
 
           {/* Col 1 — Brand */}
-          <div className="flex flex-col items-start gap-5">
+          <div className="flex flex-col items-center lg:items-start text-center lg:text-left gap-5">
             <motion.img
               className="invert h-8 lg:h-10 cursor-pointer"
               src="\assets\name\favicon.png"
@@ -59,7 +59,7 @@ export default function Footer() {
             </p>
 
             {/* Social icons */}
-            <div className="flex items-center gap-2.5 mt-1">
+            <div className="flex flex-wrap justify-center lg:justify-start items-center gap-2.5 mt-1">
               {socialLinks.map(({ icon: Icon, url, label, external }, i) => (
                 <motion.a
                   key={label}
@@ -82,11 +82,11 @@ export default function Footer() {
           </div>
 
           {/* Col 2 — Nav Links (centred on desktop) */}
-          <div className="flex flex-col items-start lg:items-center gap-4">
+          <div className="flex flex-col items-center lg:items-center gap-4">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
               Navigate
             </p>
-            <ul className="grid grid-cols-2 gap-x-8 gap-y-2.5 w-full lg:w-auto">
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-2.5 w-full lg:w-auto text-center lg:text-left">
               {navLinks.map(({ label, id }, i) => (
                 <motion.li
                   key={id}
@@ -108,11 +108,11 @@ export default function Footer() {
           </div>
 
           {/* Col 3 — Get in touch */}
-          <div className="flex flex-col items-start lg:items-end gap-4">
+          <div className="flex flex-col items-center lg:items-end gap-4">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
               Get In Touch
             </p>
-            <div className="flex flex-col gap-3 lg:items-end">
+            <div className="flex flex-col gap-3 items-center lg:items-end text-center lg:text-right">
               <a
                 href="mailto:paulsayan0685@gmail.com"
                 className="text-[#888] text-sm hover:text-cyan-400 transition-colors duration-200 font-medium"

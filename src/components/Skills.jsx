@@ -111,7 +111,7 @@ function SkillCard({ skill, index, navigate }) {
   return (
     <motion.div
       onClick={() => navigate(`/skill/${skill.name.toLowerCase().replace(/\s+/g, "-")}`)}
-      className="bg-black/5 border border-black/10 backdrop-blur-md rounded-2xl p-4 h-36 w-36 lg:h-44 lg:w-44 flex flex-col items-center justify-center gap-4 cursor-pointer overflow-hidden relative group transition-all shadow-sm hover:shadow-[0_0_30px_rgba(34,211,238,0.2)] hover:border-cyan-400/50"
+      className="bg-black/5 border border-black/10 backdrop-blur-md rounded-2xl p-4 w-full aspect-square max-w-[140px] md:max-w-none md:h-36 md:w-36 lg:h-44 lg:w-44 flex flex-col items-center justify-center gap-4 cursor-pointer overflow-hidden relative group transition-all shadow-sm hover:shadow-[0_0_30px_rgba(34,211,238,0.2)] hover:border-cyan-400/50"
       initial={{ opacity: 0, scale: 0.8, y: 30 }}
       whileInView={{ opacity: 1, scale: 1, y: 0 }}
       whileHover={{ scale: 1.05, y: -5 }}

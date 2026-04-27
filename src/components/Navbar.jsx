@@ -204,34 +204,39 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ y: "-100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "-100%" }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden fixed top-0 right-0 h-full w-full bg-white text-black z-50 shadow-2xl"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="lg:hidden fixed inset-0 h-screen w-full bg-white/98 backdrop-blur-xl text-black z-[100] flex flex-col items-center justify-center"
           >
             <button
-              className="absolute top-5 right-5 text-3xl hover:text-cyan-500 transition-colors"
+              className="absolute top-5 right-5 text-3xl hover:text-cyan-500 transition-colors focus:outline-none"
               onClick={() => setIsOpen(false)}
             >
               <HiX />
             </button>
-            <ul className="flex flex-col items-start ml-16 mt-28 h-full gap-y-6 font-semibold">
-              {["home", "education", "about", "projects", "skills", "experience", "certifications", "contact"].map((section) => (
+            
+            <ul className="flex flex-col items-center gap-y-8 font-extrabold text-2xl tracking-wide">
+              {["home", "about", "projects", "skills", "certifications", "contact"].map((section) => (
                 <motion.li
                   key={section}
-                  className="border-b"
-                  whileHover={{ scale: 1.1 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                 >
-                  <button onClick={() => scrollToSection(section)}>
-                    {section.charAt(0).toUpperCase() + section.slice(1)}
+                  <button 
+                    onClick={() => scrollToSection(section)}
+                    className="hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-cyan-500 hover:to-purple-600 transition-all duration-300 capitalize focus:outline-none"
+                  >
+                    {section}
                   </button>
                 </motion.li>
               ))}
+              
               {/* Resume Button (Mobile) */}
-              <div className="mt-3">
+              <li className="mt-4">
                 <ResumeButton onClick={handleDownload} />
-              </div>
+              </li>
             </ul>
           </motion.div>
         )}
