@@ -64,10 +64,10 @@ export default function Home() {
               <div className="relative p-[2px] rounded-full overflow-hidden shadow-[0_0_20px_rgba(74,222,128,0.6)] group-hover:shadow-[0_0_30px_rgba(34,211,238,0.9)] transition-all duration-500 hover:-translate-y-0.5">
                 
                 {/* Spinning conic gradient layer */}
-                <div className="absolute inset-[-1000%] animate-[spin_2.5s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#4ade80_0%,#06b6d4_33%,#a855f7_66%,#4ade80_100%)] group-hover:bg-[conic-gradient(from_90deg_at_50%_50%,#06b6d4_0%,#a855f7_33%,#ec4899_66%,#06b6d4_100%)] transition-colors duration-500 opacity-90" />
+                <div className="absolute inset-[-1000%] animate-[spin_3.5s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#4285f4_0%,#ea4335_25%,#fbbc05_50%,#34a853_75%,#4285f4_100%)] transition-colors duration-500 opacity-95" />
 
                 {/* Inner pill */}
-                <div className="relative flex items-center gap-2.5 bg-white/95 backdrop-blur-md rounded-full px-4 py-2 overflow-hidden z-10 shadow-inner">
+                <div className="relative flex items-center gap-2.5 bg-white/85 backdrop-blur-md rounded-full px-4 py-2 overflow-hidden z-10 shadow-inner">
 
                   {/* Shimmer sweep */}
                   <motion.div
@@ -109,7 +109,7 @@ export default function Home() {
             <motion.h2 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="text-black">
               <span className="font-extrabold">Machine Learning</span>{" "}
               <span
-                className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-purple-600 to-cyan-500 animate-gradient-x"
+                className="font-extrabold text-gemini"
               >
                 Engineer
               </span>
@@ -159,7 +159,7 @@ export default function Home() {
           {/* CTA Button */}
           <motion.button
             onClick={scrollToProjects}
-            className="mt-6 lg:mt-8 inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:scale-105 transition-all duration-300"
+            className="mt-6 lg:mt-8 inline-flex items-center gap-2 bg-gemini text-white px-6 py-3 rounded-xl font-bold hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:scale-105 transition-all duration-300"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.8 }}

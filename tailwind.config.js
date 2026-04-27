@@ -6,8 +6,8 @@ export default {
   ],
   theme: {
     extend: {
-      fontFamily:{
-        sora:["Sora", 'sans-serif']
+      fontFamily: {
+        sora: ["Sora", 'sans-serif']
       },
       animation: {
         flicker: 'flicker 3s linear infinite',
