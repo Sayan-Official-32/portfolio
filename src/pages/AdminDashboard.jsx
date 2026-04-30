@@ -591,11 +591,11 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto p-4 lg:p-10">
         {/* TABS */}
         <div className="flex gap-4 mb-8 border-b pb-4 overflow-x-auto">
-          <button onClick={() => setActiveTab('education')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'education' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
-            Manage Education
-          </button>
           <button onClick={() => setActiveTab('projects')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'projects' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Projects
+          </button>
+          <button onClick={() => setActiveTab('education')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'education' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+            Manage Education
           </button>
           <button onClick={() => setActiveTab('experience')} className={`font-bold text-base lg:text-lg px-6 py-2 rounded transition-all whitespace-nowrap ${activeTab === 'experience' ? 'bg-black text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
             Manage Experience
