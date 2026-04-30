@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
-import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff, FiGrid, FiList } from 'react-icons/fi';
 import { useSecureSession } from '../hooks/useSecureSession';
 import { useSessionTimer } from '../hooks/useSessionTimer';
 import { getRandomColor } from '../utils/colors';
@@ -11,6 +11,12 @@ export default function AdminDashboard() {
   const [experiences, setExperiences] = useState([]);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Sorting & View States
+  const [viewMode, setViewMode] = useState('grid');
+  const [sortBy, setSortBy] = useState('created_at');
+  const [sortOrder, setSortOrder] = useState('desc');
+  const [showSortMenu, setShowSortMenu] = useState(false);
 
   // ================= EXPERIENCE FORM STATE =================
   const [editingId, setEditingId] = useState(null);
@@ -552,6 +558,84 @@ export default function AdminDashboard() {
     } catch (err) { alert(`Error: ${err.message}`); }
     finally { setFormLoading(false); }
   };
+  const getSortedItems = (items, type) => {
+    return [...items].sort((a, b) => {
+      let valA, valB;
+      const titleField = type === 'experiences' ? 'company' : (type === 'education' ? 'institution' : 'title');
+      const dateField = type === 'experiences' ? 'period' : (type === 'certifications' ? 'issue_date' : 'created_at');
+
+      if (sortBy === 'title') {
+        valA = a[titleField]?.toLowerCase() || '';
+        valB = b[titleField]?.toLowerCase() || '';
+      } else if (sortBy === 'status') {
+        if (type === 'projects') {
+          valA = a.status === 'Completed' ? 1 : 0;
+          valB = b.status === 'Completed' ? 1 : 0;
+        } else if (type === 'library') {
+          valA = a.pdf_url ? 1 : 0;
+          valB = b.pdf_url ? 1 : 0;
+        } else {
+          valA = 0; valB = 0;
+        }
+      } else {
+        // Date
+        valA = new Date(a[dateField] || a.created_at || 0).getTime();
+        valB = new Date(b[dateField] || b.created_at || 0).getTime();
+      }
+
+      if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+      if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+      return 0;
+    });
+  };
+
+  const AdminToolbar = ({ type, count }) => (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <h2 className="text-xl font-bold">{type} ({count})</h2>
+      <div className="flex items-center gap-2">
+        <div className="flex items-center bg-gray-100 rounded-lg p-1">
+          <button onClick={() => setViewMode('grid')}
+            className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-black' : 'text-gray-400 hover:text-gray-600'}`}>
+            <FiGrid size={14} />
+          </button>
+          <button onClick={() => setViewMode('compact')}
+            className={`p-1.5 rounded-md transition-all ${viewMode === 'compact' ? 'bg-white shadow-sm text-black' : 'text-gray-400 hover:text-gray-600'}`}>
+            <FiList size={14} />
+          </button>
+        </div>
+
+        <div className="relative">
+          <button onClick={() => setShowSortMenu(!showSortMenu)}
+            className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-semibold hover:border-black transition-all shadow-sm">
+            Sort by: {sortBy === 'title' ? 'Name' : sortBy === 'status' ? 'Status' : 'Date'}
+          </button>
+          {showSortMenu && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setShowSortMenu(false)} />
+              <div className="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-xl shadow-xl z-50 p-1">
+                {[
+                  ['title', 'Name'],
+                  ['status', 'Status'],
+                  ['created_at', 'Date']
+                ].map(([key, label]) => (
+                  <button key={key} onClick={() => { setSortBy(key); setShowSortMenu(false); }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors ${sortBy === key ? 'bg-gray-100 text-black' : 'text-gray-500 hover:bg-gray-50'}`}>
+                    {label}
+                  </button>
+                ))}
+                <div className="h-px bg-gray-100 my-1" />
+                <button onClick={() => { setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); setShowSortMenu(false); }}
+                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-gray-500 hover:bg-gray-50 flex items-center justify-between">
+                  {sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+                  {sortOrder === 'asc' ? '↑' : '↓'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 font-sora pb-20">
@@ -660,12 +744,12 @@ export default function AdminDashboard() {
             </div>
 
             <div className="lg:col-span-2">
-              <h2 className="text-xl font-bold mb-6">Existing Experiences</h2>
+              <AdminToolbar type="Existing Experiences" count={experiences.length} />
               {loading ? (
                 <p>Loading...</p>
               ) : (
-                <div className="space-y-4">
-                  {experiences.map(exp => (
+                <div className={viewMode === 'grid' ? "space-y-4" : "grid grid-cols-1 md:grid-cols-2 gap-4"}>
+                  {getSortedItems(experiences, 'experiences').map(exp => (
                     <div key={exp.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
                       <div className="flex gap-4">
                         {exp.logo && <img src={exp.logo} alt="logo" className="w-12 h-12 object-contain" />}
@@ -831,28 +915,35 @@ export default function AdminDashboard() {
             </div>
 
             {/* PROJECTS LIST */}
-            <div className="lg:col-span-2 space-y-4">
-              <h2 className="text-2xl font-bold mb-6">Your Projects</h2>
-              {loading ? <p>Loading projects...</p> : projects.length === 0 ? <p className="text-gray-500 bg-white p-6 rounded border text-center">No projects published yet.</p> : null}
-              {projects.map((p) => (
-                <div key={p.id} className="bg-white p-5 rounded-lg border flex gap-5 hover:border-black transition-colors group relative overflow-hidden">
-                  {p.featured && <div className="absolute top-0 right-0 bg-yellow-400 text-xs font-bold px-3 py-1 rounded-bl-lg">Featured</div>}
-                  {p.project_image ? (
-                    <img src={p.project_image} alt="Cover" className="w-32 h-24 object-cover rounded shadow-sm border" />
-                  ) : (
-                    <div className="w-32 h-24 bg-gray-100 flex items-center justify-center rounded border"><p className="text-xs text-gray-400">No Image</p></div>
-                  )}
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 leading-tight">{p.title}</h3>
-                    <p className="text-xs font-semibold text-gray-500 mb-2">{p.category} • {p.status}</p>
-                    <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">{p.short_description}</p>
-                    <div className="mt-3 flex gap-2">
-                      <button onClick={() => editProject(p)} className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-sm font-bold rounded hover:bg-gray-200"><FiEdit2 size={14} /> Edit</button>
-                      <button onClick={() => deleteProject(p.id)} className="flex items-center gap-1 px-3 py-1 bg-red-100 text-red-600 text-sm font-bold rounded hover:bg-red-200"><FiTrash2 size={14} /> Delete</button>
+            <div className="lg:col-span-2">
+              <AdminToolbar type="Your Projects" count={projects.length} />
+              {loading ? (
+                <p>Loading projects...</p>
+              ) : projects.length === 0 ? (
+                <p className="text-gray-500 bg-white p-6 rounded border text-center">No projects published yet.</p>
+              ) : (
+                <div className={viewMode === 'grid' ? "space-y-4" : "grid grid-cols-1 md:grid-cols-2 gap-4"}>
+                  {getSortedItems(projects, 'projects').map((p) => (
+                    <div key={p.id} className="bg-white p-5 rounded-lg border flex gap-5 hover:border-black transition-colors group relative overflow-hidden">
+                      {p.featured && <div className="absolute top-0 right-0 bg-yellow-400 text-xs font-bold px-3 py-1 rounded-bl-lg">Featured</div>}
+                      {p.project_image ? (
+                        <img src={p.project_image} alt="Cover" className="w-32 h-24 object-cover rounded shadow-sm border" />
+                      ) : (
+                        <div className="w-32 h-24 bg-gray-100 flex items-center justify-center rounded border"><p className="text-xs text-gray-400">No Image</p></div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-xl font-bold text-gray-900 leading-tight truncate">{p.title}</h3>
+                        <p className="text-xs font-semibold text-gray-500 mb-2">{p.category} • {p.status}</p>
+                        <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">{p.short_description}</p>
+                        <div className="mt-3 flex gap-2">
+                          <button onClick={() => editProject(p)} className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-sm font-bold rounded hover:bg-gray-200"><FiEdit2 size={14} /> Edit</button>
+                          <button onClick={() => deleteProject(p.id)} className="flex items-center gap-1 px-3 py-1 bg-red-100 text-red-600 text-sm font-bold rounded hover:bg-red-200"><FiTrash2 size={14} /> Delete</button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           </div>
         )}
@@ -901,12 +992,12 @@ export default function AdminDashboard() {
             </div>
 
             <div className="lg:col-span-2">
-              <h2 className="text-xl font-bold mb-6">Existing Certifications</h2>
+              <AdminToolbar type="Certifications" count={certifications.length} />
               {loading ? (
                 <p>Loading...</p>
               ) : (
-                <div className="space-y-4">
-                  {certifications.map(cert => (
+                <div className={viewMode === 'grid' ? "space-y-4" : "grid grid-cols-1 md:grid-cols-2 gap-4"}>
+                  {getSortedItems(certifications, 'certifications').map(cert => (
                     <div key={cert.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
                       {cert.image_url ? (
                         <a href={cert.image_url} target="_blank" rel="noreferrer" className="shrink-0 bg-gray-100 text-sm font-bold px-3 py-1 rounded hover:bg-gray-200">
@@ -1131,9 +1222,9 @@ export default function AdminDashboard() {
                 </div>
                 {/* Books list */}
                 <div className="lg:col-span-2">
-                  <h2 className="text-xl font-bold mb-6">All Books ({lib_books.length})</h2>
-                  <div className="space-y-3">
-                    {lib_books.map(book => (
+                  <AdminToolbar type="All Books" count={lib_books.length} />
+                  <div className={viewMode === 'grid' ? "space-y-3" : "grid grid-cols-1 md:grid-cols-2 gap-3"}>
+                    {getSortedItems(lib_books, 'library').map(book => (
                       <div key={book.id} className="bg-white p-4 rounded-lg border flex gap-4 items-start hover:border-black transition-colors">
                         {book.cover_url
                           ? <img src={book.cover_url} alt={book.title} className="w-14 h-20 object-cover rounded shrink-0 border" />
@@ -1277,9 +1368,11 @@ export default function AdminDashboard() {
                                         )}
                                         {/* Folder icon — filled if it has content */}
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                                          fill={total > 0 ? '#374151' : 'none'} stroke="currentColor" strokeWidth="2"
+                                          fill={total > 0 ? getRandomColor(folder.id) : 'none'} 
+                                          stroke={getRandomColor(folder.id)} strokeWidth="2"
                                           strokeLinecap="round" strokeLinejoin="round"
-                                          className={`shrink-0 ${total > 0 ? 'text-gray-700' : 'text-gray-400'}`}>
+                                          className="shrink-0"
+                                          style={{ filter: total > 0 ? `drop-shadow(0 0 3px ${getRandomColor(folder.id)}40)` : 'none' }}>
                                           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
                                         </svg>
                                         {/* Name + sub-folder hint */}
@@ -1434,10 +1527,10 @@ export default function AdminDashboard() {
 
             {/* List */}
             <div className="lg:col-span-2">
-              <h2 className="text-xl font-bold mb-6">Education Entries</h2>
+              <AdminToolbar type="Education Entries" count={educations.length} />
               {loading ? <p>Loading...</p> : (
-                <div className="space-y-4">
-                  {educations.map(edu => (
+                <div className={viewMode === 'grid' ? "space-y-4" : "grid grid-cols-1 md:grid-cols-2 gap-4"}>
+                  {getSortedItems(educations, 'education').map(edu => (
                     <div key={edu.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
                       <div className="flex gap-4 flex-1 min-w-0">
                         {edu.logo_url ? (

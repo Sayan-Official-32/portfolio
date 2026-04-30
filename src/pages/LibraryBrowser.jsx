@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../utils/supabase';
 import { useSecureSession } from '../hooks/useSecureSession';
@@ -40,7 +40,9 @@ function FolderNode({ folder, allFolders, selectedId, onSelect, expandedIds, onT
           className="flex items-center gap-2 flex-1 min-w-0 py-2 pr-2 text-left"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-            fill={isSelected ? 'black' : 'none'} stroke="currentColor" strokeWidth="2"
+            fill={isSelected ? 'black' : 'none'} 
+            stroke={isSelected ? 'black' : getRandomColor(folder.id)} 
+            strokeWidth="2"
             strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
           </svg>
@@ -115,7 +117,8 @@ function BookCard({ book, folderName, index }) {
     <motion.div
       initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.045, duration: 0.3 }}
-      className="bg-[#141414] border border-white/[0.08] rounded-xl overflow-hidden hover:border-white/20 transition-all duration-200 flex flex-col group"
+      onClick={() => book.pdf_url && window.open(book.pdf_url, '_blank')}
+      className={`bg-[#141414] border border-white/[0.08] rounded-xl overflow-hidden hover:border-white/20 transition-all duration-200 flex flex-col group ${book.pdf_url ? 'cursor-pointer' : 'cursor-default'}`}
     >
       <div className="h-44 bg-[#1c1c1c] relative overflow-hidden shrink-0">
         {book.cover_url ? (
@@ -195,21 +198,82 @@ function BookCard({ book, folderName, index }) {
         )}
         <div className="mt-auto pt-3">
           {book.pdf_url ? (
-            <a href={book.pdf_url} target="_blank" rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-1.5 bg-white text-black text-xs font-bold py-2 rounded-lg hover:bg-gray-100 transition-colors">
+            <div className="w-full flex items-center justify-center gap-1.5 bg-white text-black text-xs font-bold py-2 rounded-lg hover:bg-gray-100 transition-colors shadow-sm">
               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
                 fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
               </svg>
               Open PDF
-            </a>
+            </div>
           ) : (
             <div className="w-full flex items-center justify-center text-white/20 text-xs font-bold py-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
               No PDF attached
             </div>
           )}
         </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ── Compact Book Card ─────────────────────────────────────────────────────────
+function CompactBookCard({ book, folderName, index }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: index * 0.02, duration: 0.2 }}
+      onClick={() => book.pdf_url && window.open(book.pdf_url, '_blank')}
+      className={`bg-[#0f0f0f] hover:bg-white/[0.03] border border-white/[0.05] hover:border-white/10 rounded-lg p-2.5 flex items-center gap-4 transition-all group ${book.pdf_url ? 'cursor-pointer' : 'cursor-default'}`}
+    >
+      {/* Mini Cover */}
+      <div className="w-10 h-14 bg-[#1c1c1c] rounded overflow-hidden shrink-0 shadow-lg relative">
+        {book.cover_url ? (
+          <img src={book.cover_url} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center relative"
+            style={{ background: `linear-gradient(135deg, ${getRandomColor(book.folder_id || 'root')}, ${getRandomColor(book.folder_id || 'root')}dd)` }}>
+             <div className="absolute left-0 top-0 bottom-0 w-1 bg-black/20" />
+             <span className="text-white text-[5px] font-bold italic leading-tight p-0.5" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
+              {book.title}
+             </span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <h3 className="text-white font-bold text-sm truncate">{book.title}</h3>
+          {folderName && (
+            <span className="text-[10px] text-white/20 font-medium px-1.5 py-0.5 rounded-full border border-white/5 uppercase tracking-wider">
+              {folderName}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-3 mt-1">
+          {book.author && <p className="text-white/40 text-xs truncate">by {book.author}</p>}
+          <div className="flex items-center gap-1">
+            <div className={`w-1.5 h-1.5 rounded-full ${book.pdf_url ? 'bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.4)]' : 'bg-white/10'}`} />
+            <span className="text-white/20 text-[10px] font-bold uppercase tracking-tighter">
+              {book.pdf_url ? 'Available' : 'Missing PDF'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 px-2 shrink-0">
+        {book.tags && book.tags.slice(0, 1).map((tag, i) => (
+          <span key={i} className="hidden md:inline-block text-white/25 bg-white/[0.04] text-[10px] px-2 py-0.5 rounded-full border border-white/5">
+            {tag}
+          </span>
+        ))}
+        {book.pdf_url && (
+          <div className="p-2 text-white/30 group-hover:text-white bg-white/[0.03] group-hover:bg-white/10 rounded-lg transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+        )}
       </div>
     </motion.div>
   );
@@ -224,10 +288,16 @@ function FolderCard({ folder, bookCount, onClick, index }) {
       onClick={onClick}
       className="bg-[#141414] border border-white/[0.08] rounded-xl p-5 flex flex-col items-start gap-3 hover:border-white/25 hover:bg-[#1a1a1a] transition-all duration-200 text-left group w-full"
     >
-      <div className="w-10 h-10 bg-white/[0.06] rounded-lg flex items-center justify-center group-hover:bg-white/10 transition-colors">
+      <div className="w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-300 relative overflow-hidden"
+        style={{ backgroundColor: `${getRandomColor(folder.id)}15` }}>
+        <div className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity" 
+          style={{ background: `radial-gradient(circle at center, ${getRandomColor(folder.id)}, transparent)` }} />
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-          fill={bookCount > 0 ? 'white' : 'none'} stroke="white" strokeWidth="1.5"
-          strokeLinecap="round" strokeLinejoin="round" className={bookCount > 0 ? 'opacity-80' : 'opacity-30'}>
+          fill={bookCount > 0 ? getRandomColor(folder.id) : 'none'} 
+          stroke={getRandomColor(folder.id)} strokeWidth="1.5"
+          strokeLinecap="round" strokeLinejoin="round" 
+          className="relative z-10 transition-transform group-hover:scale-110"
+          style={{ filter: `drop-shadow(0 0 8px ${getRandomColor(folder.id)}40)` }}>
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         </svg>
       </div>
@@ -242,12 +312,20 @@ function FolderCard({ folder, bookCount, onClick, index }) {
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function LibraryBrowser() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedFolderId = searchParams.get('folder');
+
   const [folders, setFolders] = useState([]);
   const [books, setBooks] = useState([]);
-  const [selectedFolderId, setSelectedFolderId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'compact'
+  const [sortBy, setSortBy] = useState('title'); // 'title', 'status', 'created_at'
+  const [sortOrder, setSortOrder] = useState('asc'); // 'asc' or 'desc'
+  const [showSortMenu, setShowSortMenu] = useState(false);
+  const [groupBy, setGroupBy] = useState('none'); // 'none', 'folder', 'author', 'status'
+  const [showGroupMenu, setShowGroupMenu] = useState(false);
 
   // Fixed-expiry session: reads 'library_expiry' from sessionStorage — persists across refreshes
   const secondsLeft = useSessionTimer('library_expiry');
@@ -281,17 +359,6 @@ export default function LibraryBrowser() {
     setLoading(false);
   }, []);
 
-  // Auto-expand root folders once loaded
-  useEffect(() => {
-    if (folders.length > 0) {
-      setExpandedIds(prev => {
-        const next = new Set(prev);
-        folders.filter(f => !f.parent_folder_id).forEach(f => next.add(f.id));
-        return next;
-      });
-    }
-  }, [folders]);
-
   // Build ancestor path for a folder
   const getFolderPath = useCallback((folderId, allFolders) => {
     if (!folderId) return [];
@@ -300,18 +367,23 @@ export default function LibraryBrowser() {
     return [...getFolderPath(folder.parent_folder_id, allFolders), folder];
   }, []);
 
-  // When navigating to a folder from the main area, auto-expand all its ancestors in the sidebar
-  const navigateTo = useCallback((folderId) => {
-    setSelectedFolderId(folderId);
-    if (folderId) {
+  // Auto-expand path to selected folder once loaded
+  useEffect(() => {
+    if (folders.length > 0 && selectedFolderId) {
+      const path = getFolderPath(selectedFolderId, folders);
       setExpandedIds(prev => {
         const next = new Set(prev);
-        // Expand the folder itself + all ancestors
-        getFolderPath(folderId, folders).forEach(f => next.add(f.id));
+        path.forEach(f => next.add(f.id));
         return next;
       });
     }
-  }, [folders, getFolderPath]);
+  }, [folders, selectedFolderId, getFolderPath]);
+
+  const navigateTo = useCallback((id) => {
+    if (id) setSearchParams({ folder: id });
+    else setSearchParams({});
+    setSidebarOpen(false);
+  }, [setSearchParams]);
 
   // Manual toggle for sidebar chevrons
   const toggleExpanded = useCallback((id) => {
@@ -359,7 +431,57 @@ export default function LibraryBrowser() {
     return getDescendantIds(selectedFolderId, folders).includes(book.folder_id);
   });
 
-  const getFolderName = folderId => folders.find(f => f.id === folderId)?.name;
+  const sortedBooks = [...filteredBooks].sort((a, b) => {
+    let valA, valB;
+    if (sortBy === 'title') {
+      valA = a.title?.toLowerCase() || '';
+      valB = b.title?.toLowerCase() || '';
+    } else if (sortBy === 'status') {
+      // Books with PDF come first if ascending
+      valA = a.pdf_url ? 1 : 0;
+      valB = b.pdf_url ? 1 : 0;
+    } else {
+      // created_at or other date fields
+      valA = new Date(a.created_at || a.updated_at || 0).getTime();
+      valB = new Date(b.created_at || b.updated_at || 0).getTime();
+    }
+
+    if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+    if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  const getFolderName = useCallback(folderId => folders.find(f => f.id === folderId)?.name, [folders]);
+
+  const groupedBooks = React.useMemo(() => {
+    if (groupBy === 'none') return [{ key: 'all', label: null, items: sortedBooks }];
+    
+    const groups = {};
+    sortedBooks.forEach(book => {
+      let key, label;
+      if (groupBy === 'folder') {
+        key = book.folder_id || 'root';
+        label = getFolderName(book.folder_id) || 'Uncategorized';
+      } else if (groupBy === 'author') {
+        key = book.author || 'Unknown Author';
+        label = key;
+      } else if (groupBy === 'status') {
+        key = book.pdf_url ? 'Available' : 'Missing';
+        label = key === 'Available' ? 'Available PDFs' : 'Missing PDFs';
+      }
+      
+      if (!groups[key]) groups[key] = { key, label, items: [] };
+      groups[key].items.push(book);
+    });
+    
+    // Sort groups by label
+    return Object.values(groups).sort((a, b) => {
+      if (a.key === 'root' || a.key === 'Unknown Author') return 1;
+      if (b.key === 'root' || b.key === 'Unknown Author') return -1;
+      return a.label.localeCompare(b.label);
+    });
+  }, [sortedBooks, groupBy, getFolderName]);
+
   const breadcrumb = getFolderPath(selectedFolderId, folders);
 
   const sidebarProps = {
@@ -502,17 +624,132 @@ export default function LibraryBrowser() {
               ))}
             </div>
 
-            {/* Section header */}
-            <div className="mb-6">
-              <h2 className="text-white font-bold text-lg">
-                {selectedFolderId ? selectedFolder?.name ?? 'Folder' : 'All Books'}
-              </h2>
-              <p className="text-white/30 text-xs mt-1">
-                {showSubFolders
-                  ? `${directChildren.length} folder${directChildren.length !== 1 ? 's' : ''}`
-                  : `${filteredBooks.length} book${filteredBooks.length !== 1 ? 's' : ''}${isSearching ? ` matching "${searchQuery}"` : ''}`
-                }
-              </p>
+            {/* Section header & Controls */}
+            <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h2 className="text-white font-bold text-lg">
+                  {selectedFolderId ? selectedFolder?.name ?? 'Folder' : 'All Books'}
+                </h2>
+                <p className="text-white/30 text-xs mt-1">
+                  {showSubFolders
+                    ? `${directChildren.length} folder${directChildren.length !== 1 ? 's' : ''}`
+                    : `${filteredBooks.length} book${filteredBooks.length !== 1 ? 's' : ''}${isSearching ? ` matching "${searchQuery}"` : ''}`
+                  }
+                </p>
+              </div>
+
+              {!showSubFolders && sortedBooks.length > 0 && (
+                <div className="flex items-center gap-2">
+                  {/* View Mode Toggle */}
+                  <div className="flex items-center bg-white/[0.03] border border-white/[0.08] rounded-lg p-0.5 mr-2">
+                    <button onClick={() => setViewMode('grid')}
+                      className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white/10 text-white' : 'text-white/30 hover:text-white/60'}`}
+                      title="Grid View">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                      </svg>
+                    </button>
+                    <button onClick={() => setViewMode('compact')}
+                      className={`p-1.5 rounded-md transition-all ${viewMode === 'compact' ? 'bg-white/10 text-white' : 'text-white/30 hover:text-white/60'}`}
+                      title="Compact View">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* Sorting Controls */}
+                  <div className="relative">
+                    <button 
+                      onClick={() => setShowSortMenu(!showSortMenu)}
+                      className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.08] hover:border-white/20 rounded-lg px-3 py-2 text-xs font-medium text-white/70 transition-all">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="21" y1="4" x2="14" y2="4"/><line x1="21" y1="12" x2="7" y2="12"/><line x1="21" y1="20" x2="11" y2="20"/><polyline points="3 8 6 11 9 8"/><line x1="6" y1="11" x2="6" y2="3"/>
+                      </svg>
+                      {sortBy === 'title' ? 'Name' : sortBy === 'status' ? 'Status' : 'Date'}
+                      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${showSortMenu ? 'rotate-180' : ''}`}>
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </button>
+
+                    <AnimatePresence>
+                      {showSortMenu && (
+                        <>
+                          <div className="fixed inset-0 z-40" onClick={() => setShowSortMenu(false)} />
+                          <motion.div 
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute right-0 mt-2 w-40 bg-[#161616] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden p-1">
+                            {[
+                              ['title', 'Name'],
+                              ['status', 'Status'],
+                              ['created_at', 'Date Modified']
+                            ].map(([key, label]) => (
+                              <button key={key}
+                                onClick={() => { setSortBy(key); setShowSortMenu(false); }}
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${sortBy === key ? 'bg-white/5 text-white' : 'text-white/40 hover:text-white/70 hover:bg-white/[0.02]'}`}>
+                                {label}
+                                {sortBy === key && <div className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.5)]" />}
+                              </button>
+                            ))}
+                            <div className="h-px bg-white/5 my-1" />
+                            <button 
+                              onClick={() => { setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); setShowSortMenu(false); }}
+                              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-white/40 hover:text-white/70 hover:bg-white/[0.02] transition-colors">
+                              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={sortOrder === 'desc' ? 'rotate-180' : ''}>
+                                <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+                              </svg>
+                              {sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+                            </button>
+                          </motion.div>
+                        </>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Group By Controls */}
+                  <div className="relative">
+                    <button 
+                      onClick={() => setShowGroupMenu(!showGroupMenu)}
+                      className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.08] hover:border-white/20 rounded-lg px-3 py-2 text-xs font-medium text-white/70 transition-all">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 8l-4 4 4 4"/><path d="M16 12H8"/>
+                      </svg>
+                      {groupBy === 'none' ? 'Group' : groupBy === 'folder' ? 'By Folder' : groupBy === 'author' ? 'By Author' : 'By Status'}
+                      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${showGroupMenu ? 'rotate-180' : ''}`}>
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </button>
+
+                    <AnimatePresence>
+                      {showGroupMenu && (
+                        <>
+                          <div className="fixed inset-0 z-40" onClick={() => setShowGroupMenu(false)} />
+                          <motion.div 
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                            className="absolute right-0 mt-2 w-40 bg-[#161616] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden p-1">
+                            {[
+                              ['none', 'None (List)'],
+                              ['folder', 'By Folder'],
+                              ['author', 'By Author'],
+                              ['status', 'By Status']
+                            ].map(([key, label]) => (
+                              <button key={key}
+                                onClick={() => { setGroupBy(key); setShowGroupMenu(false); }}
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${groupBy === key ? 'bg-white/5 text-white' : 'text-white/40 hover:text-white/70 hover:bg-white/[0.02]'}`}>
+                                {label}
+                                {groupBy === key && <div className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.5)]" />}
+                              </button>
+                            ))}
+                          </motion.div>
+                        </>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              )}
             </div>
 
             {loading ? (
@@ -531,7 +768,7 @@ export default function LibraryBrowser() {
                 ))}
               </div>
 
-            ) : filteredBooks.length === 0 ? (
+            ) : sortedBooks.length === 0 ? (
               <div className="text-center py-24">
                 <div className="w-14 h-14 bg-white/[0.04] rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/[0.07]">
                   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
@@ -545,12 +782,37 @@ export default function LibraryBrowser() {
               </div>
 
             ) : (
-              /* Books grid */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-5">
-                {filteredBooks.map((book, i) => (
-                  <BookCard key={book.id} book={book}
-                    folderName={book.folder_id && selectedFolderId === null ? getFolderName(book.folder_id) : null}
-                    index={i} />
+              /* Grouped Books grid / list */
+              <div className="flex flex-col gap-10">
+                {groupedBooks.map((group) => (
+                  <div key={group.key} className="flex flex-col gap-4">
+                    {group.label && (
+                      <div className="flex items-center gap-3">
+                        <div className="h-px flex-1 bg-white/[0.05]" />
+                        <h3 className="text-white/30 text-[10px] font-bold uppercase tracking-[0.2em] whitespace-nowrap">
+                          {group.label}
+                        </h3>
+                        <div className="h-px flex-1 bg-white/[0.05]" />
+                      </div>
+                    )}
+                    <div className={
+                      viewMode === 'grid' 
+                        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-5" 
+                        : "flex flex-col gap-2"
+                    }>
+                      {group.items.map((book, i) => (
+                        viewMode === 'grid' ? (
+                          <BookCard key={book.id} book={book}
+                            folderName={book.folder_id && (selectedFolderId === null || groupBy !== 'folder') ? getFolderName(book.folder_id) : null}
+                            index={i} />
+                        ) : (
+                          <CompactBookCard key={book.id} book={book}
+                            folderName={book.folder_id && (selectedFolderId === null || groupBy !== 'folder') ? getFolderName(book.folder_id) : null}
+                            index={i} />
+                        )
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             )}

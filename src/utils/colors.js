@@ -1,6 +1,8 @@
 export const FALLBACK_COLORS = [
   '#2c3e50', '#8e44ad', '#2980b9', '#27ae60', '#d35400',
-  '#c0392b', '#16a085', '#2c2c2c', '#34495e', '#7f8c8d'
+  '#c0392b', '#16a085', '#34495e', '#7f8c8d', '#e67e22',
+  '#1abc9c', '#3498db', '#9b59b6', '#f1c40f', '#e74c3c',
+  '#95a5a6', '#2ecc71', '#d35400', '#27ae60', '#16a085'
 ];
 
 export const getRandomColor = (seed) => {
