@@ -14,6 +14,10 @@ This is a personal portfolio website built using Vite+React, Tailwind CSS, and F
 - **Styling:** Tailwind CSS
 - **Animations:** Framer Motion
 
+## Demo images
+
+![alt text](public/assets/preview/preview.png)
+
 ## Installation & Setup
 
 1. Clone the repository:
