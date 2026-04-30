@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff } from 'react-icons/fi';
 import { useSecureSession } from '../hooks/useSecureSession';
 import { useSessionTimer } from '../hooks/useSessionTimer';
+import { getRandomColor } from '../utils/colors';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('projects'); // Defaulting to projects tab now
@@ -1104,7 +1105,13 @@ export default function AdminDashboard() {
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">PDF File</label>
-                      <input type="file" accept="application/pdf" onChange={e => setLbPdfFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
+                      <input type="file" accept="application/pdf" onChange={e => {
+                        const file = e.target.files[0];
+                        setLbPdfFile(file);
+                        if (file && !lb_title) {
+                          setLbTitle(file.name.replace(/\.[^/.]+$/, ""));
+                        }
+                      }} className="w-full border p-2 rounded text-sm" />
                       {lb_pdfUrl && !lb_pdfFile && <a href={lb_pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-blue-600 underline">View current PDF</a>}
                     </div>
                     <div>
@@ -1130,7 +1137,39 @@ export default function AdminDashboard() {
                       <div key={book.id} className="bg-white p-4 rounded-lg border flex gap-4 items-start hover:border-black transition-colors">
                         {book.cover_url
                           ? <img src={book.cover_url} alt={book.title} className="w-14 h-20 object-cover rounded shrink-0 border" />
-                          : <div className="w-14 h-20 bg-gray-100 rounded shrink-0 border flex items-center justify-center text-xs text-gray-400 font-bold">PDF</div>
+                          : <div
+                              className="w-14 h-20 rounded shrink-0 border flex items-center justify-center p-1 text-center overflow-hidden relative"
+                              style={{ 
+                                background: `linear-gradient(145deg, ${getRandomColor(book.folder_id || 'root')}, ${getRandomColor(book.folder_id || 'root')}cc)`,
+                              }}
+                            >
+                              {/* Premium Golden Border */}
+                              <div className="absolute inset-0 border-[1.5px] border-transparent pointer-events-none z-20 opacity-60"
+                                style={{ 
+                                  background: 'linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c) border-box',
+                                  WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
+                                  WebkitMaskComposite: 'xor',
+                                  maskComposite: 'exclude'
+                                }}
+                              />
+
+                              {/* Spine effect */}
+                              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-black/20 border-r border-white/5 z-10" />
+                              
+                              {/* Reflection */}
+                              <div className="absolute top-0 left-1.5 right-0 h-[40%] bg-gradient-to-b from-white/10 to-transparent pointer-events-none z-10" />
+
+                              {/* Mini Title Plate */}
+                              <div className="z-10 w-full py-2 border-y border-white/10 bg-black/10 backdrop-blur-[1px]">
+                                <span className="text-white text-[10px] font-bold italic leading-[1.1] block drop-shadow-sm px-0.5" 
+                                  style={{ 
+                                    fontFamily: "'Times New Roman', Times, serif",
+                                    textShadow: '0 1px 3px rgba(0,0,0,0.6)' 
+                                  }}>
+                                  {book.title}
+                                </span>
+                              </div>
+                            </div>
                         }
                         <div className="flex-1 min-w-0">
                           <h3 className="font-bold truncate">{book.title}</h3>

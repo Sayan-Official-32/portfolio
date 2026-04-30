@@ -15,8 +15,8 @@ export default function Home() {
     { icon: IoLogoLinkedin, url: "https://www.linkedin.com/in/sayan-paul-562497284" },
     { icon: SiX, url: "https://x.com/SayanPaul0685" },
     { icon: BsGithub, url: "https://github.com/Sayan-Official-32" },
-    { icon: IoLogoFacebook , url: "https://www.facebook.com/share/1BZnjpDUXE/" }, 
-    { icon: IoLogoInstagram , url: "https://www.instagram.com/sayanpaul7455" }, 
+    { icon: IoLogoFacebook, url: "https://www.facebook.com/share/1BZnjpDUXE/" },
+    { icon: IoLogoInstagram, url: "https://www.instagram.com/sayanpaul7455" },
   ];
 
   const scrollToProjects = () => {
@@ -62,7 +62,7 @@ export default function Home() {
             >
               {/* Outer container with clipping for the spinning border */}
               <div className="relative p-[2px] rounded-full overflow-hidden shadow-[0_0_20px_rgba(74,222,128,0.6)] group-hover:shadow-[0_0_30px_rgba(34,211,238,0.9)] transition-all duration-500 hover:-translate-y-0.5">
-                
+
                 {/* Spinning conic gradient layer */}
                 <div className="absolute inset-[-1000%] animate-[spin_3.5s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#4285f4_0%,#ea4335_25%,#fbbc05_50%,#34a853_75%,#4285f4_100%)] transition-colors duration-500 opacity-95" />
 
@@ -126,12 +126,12 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 1 }}
           >
-          <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
-          I am a passionate <b>Machine Learning enthusiast</b> working towards becoming a Machine Learning Engineer. I have hands-on experience with Python, data preprocessing, exploratory data analysis, and building machine learning models.
-          </p>
-          <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
-          I enjoy exploring how data can be transformed into meaningful insights and intelligent applications. My goal is to build practical ML solutions and grow as a problem-solver in the AI field.
-          </p>
+            <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
+              I am a passionate <b>Machine Learning enthusiast</b> working towards becoming a Machine Learning Engineer. I have hands-on experience with Python, data preprocessing, exploratory data analysis, and building machine learning models.
+            </p>
+            <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
+              I enjoy exploring how data can be transformed into meaningful insights and intelligent applications. My goal is to build practical ML solutions and grow as a problem-solver in the AI field.
+            </p>
           </motion.p>
 
           {/* Social Media Icons */}
@@ -179,15 +179,15 @@ export default function Home() {
         >
           <div className="relative inline-block w-full max-w-full max-h-[300px] lg:max-h-full overflow-hidden">
             <img className="w-full max-h-[300px] lg:max-h-full object-contain" src="\assets\large-pic\hero-vector.png" alt="Hero Vector" />
-            
+
             {/* 1. Realistic Volumetric Conic Light Beam casting down to the desk */}
-            <div 
-              className="absolute top-[23.5%] left-[26.0%] h-[45%] w-[45%] bg-gradient-to-b from-yellow-100/40 via-white/20 to-transparent blur-[12px] animate-flicker pointer-events-none origin-top -translate-x-1/2 z-10"
+            <div
+              className="absolute top-[23.5%] left-[26.0%] h-[45%] w-[45%] bg-gradient-to-b from-yellow-100/70 via-white/40 to-transparent blur-[8px] animate-flicker pointer-events-none origin-top -translate-x-1/2 z-10"
               style={{ clipPath: "polygon(40% 0, 60% 0, 100% 100%, 0 100%)" }}
             ></div>
 
             {/* 2. Soft Ambient Glow around the lampshade opening */}
-            <div className="absolute top-[23%] left-[26.0%] w-[10%] h-[8%] bg-white/60 blur-[900px] rounded-full animate-flicker pointer-events-none -translate-x-1/2 z-0"></div>
+            <div className="absolute top-[23%] left-[26.0%] w-[12%] h-[10%] bg-yellow-100/180 blur-[20px] rounded-full animate-flicker pointer-events-none -translate-x-1/2 z-0"></div>
           </div>
         </motion.div>
       </div>

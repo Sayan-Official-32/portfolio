@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../utils/supabase';
 import { useSecureSession } from '../hooks/useSecureSession';
 import { useSessionTimer } from '../hooks/useSessionTimer';
+import { getRandomColor } from '../utils/colors';
 
 // ── Recursive folder tree node ──────────────────────────────────────────────
 // Expansion state is lifted up so navigation in the main area drives the sidebar
@@ -67,6 +68,7 @@ function FolderNode({ folder, allFolders, selectedId, onSelect, expandedIds, onT
   );
 }
 
+
 // ── Sidebar — top-level component so it never remounts ───────────────────────
 function SidebarContent({ rootFolders, allFolders, selectedFolderId, onSelect,
   totalBooks, onClose, expandedIds, onToggle }) {
@@ -120,13 +122,54 @@ function BookCard({ book, folderName, index }) {
           <img src={book.cover_url} alt={book.title}
             className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500" />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 select-none">
-            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"
-              fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="opacity-15">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-            </svg>
-            <span className="text-white/20 text-[11px] font-bold tracking-widest uppercase">PDF</span>
+          <div
+            className="w-full h-full flex items-center justify-center p-4 text-center select-none relative transition-all duration-500 group-hover:scale-[1.1] group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+            style={{ 
+              background: `linear-gradient(145deg, ${getRandomColor(book.folder_id || 'root')}, ${getRandomColor(book.folder_id || 'root')}dd)`,
+            }}
+          >
+            {/* Premium Golden Border */}
+            <div className="absolute inset-0 border-[2px] border-transparent pointer-events-none z-20"
+              style={{ 
+                background: 'linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c) border-box',
+                WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
+                WebkitMaskComposite: 'xor',
+                maskComposite: 'exclude',
+                opacity: 0.6
+              }}
+            />
+
+            {/* Elegant spine effect */}
+            <div className="absolute left-0 top-0 bottom-0 w-3 bg-black/20 border-r border-white/10 shadow-[2px_0_5px_rgba(0,0,0,0.2)] z-10" />
+            
+            {/* Subtle paper texture overlay */}
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3C%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }} 
+            />
+
+            {/* Glossy reflection */}
+            <div className="absolute top-0 left-3 right-0 h-[50%] bg-gradient-to-b from-white/15 to-transparent pointer-events-none z-10" />
+
+            {/* Attractive Title Plate */}
+            <div className="z-10 w-full px-4 py-6 border-y border-white/20 bg-black/30 backdrop-blur-[3px] relative overflow-hidden shadow-inner">
+               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#fcf6ba]/60 to-transparent" />
+               <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#fcf6ba]/60 to-transparent" />
+               
+               <span className="text-white text-[18px] font-bold italic leading-tight block drop-shadow-2xl" 
+                style={{ 
+                  fontFamily: "'Times New Roman', Times, serif",
+                  textShadow: '0 3px 6px rgba(0,0,0,0.9)' 
+                }}>
+                {book.title}
+              </span>
+            </div>
+            
+            {/* Minimalist book detail at bottom */}
+            <div className="absolute bottom-3 right-3 opacity-30 z-10">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fcf6ba" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
           </div>
         )}
         {folderName && (
