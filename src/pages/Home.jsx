@@ -120,7 +120,7 @@ export default function Home() {
             </motion.h2>
           </motion.div>
 
-          <motion.p
+          <motion.div
             className="text-[#71717A] text-sm lg:text-base mt-5"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -132,7 +132,7 @@ export default function Home() {
             <p className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-5">
               I enjoy exploring how data can be transformed into meaningful insights and intelligent applications. My goal is to build practical ML solutions and grow as a problem-solver in the AI field.
             </p>
-          </motion.p>
+          </motion.div>
 
           {/* Social Media Icons */}
           <motion.div

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FiAward } from 'react-icons/fi';
 import { supabase } from '../utils/supabase';
 import { Document, Page, pdfjs } from 'react-pdf';
