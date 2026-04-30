@@ -19,22 +19,27 @@ export default function Skills() {
       }
       setLoading(false);
     };
-
     fetchSkills();
   }, []);
 
-  const groups = useMemo(() => {
-    return {
-      frontend: skills.filter(s => s.category === 'Frontend'),
-      backend: skills.filter(s => s.category === 'Backend'),
-      general: skills.filter(s => s.category === 'General' || (!s.category))
-    };
+  const categories = useMemo(() => {
+    const groups = skills.reduce((acc, skill) => {
+      const cat = skill.category?.trim() || "General";
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(skill);
+      return acc;
+    }, {});
+    
+    return Object.entries(groups).map(([name, items]) => ({
+      name,
+      items
+    }));
   }, [skills]);
 
   if (loading) {
     return (
       <div className="bg-white py-24 flex items-center justify-center">
-        <p className="text-black/20 font-bold animate-pulse">Loading Skills Architecture...</p>
+        <p className="text-black/20 font-bold animate-pulse">Initializing Architecture...</p>
       </div>
     );
   }
@@ -42,160 +47,114 @@ export default function Skills() {
   return (
     <section className="bg-white py-24 lg:py-32 overflow-hidden relative" id="skills">
       {/* Background decoration */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-4xl max-h-4xl bg-blue-500/[0.03] blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-6xl max-h-4xl bg-blue-500/[0.02] blur-[120px] rounded-full pointer-events-none" />
       
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         
-        {/* Central Hub */}
-        <div className="flex flex-col items-center mb-24 relative">
+        {/* Dynamic Tree Structure */}
+        <div className="flex flex-col items-center">
+          
+          {/* Main Hub */}
           <motion.div 
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: -20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="px-12 py-6 bg-white border border-black/5 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.08)] relative z-20 group cursor-default"
+            className="px-12 py-6 bg-white border border-black/5 rounded-2xl shadow-[0_25px_60px_rgba(0,0,0,0.08)] relative z-30 mb-16 group hover:scale-[1.02] transition-transform duration-500"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
-            <h2 className="text-black font-black tracking-[0.4em] text-xl lg:text-3xl uppercase text-center">
-              Skill Architecture
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/5 via-purple-500/5 to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+            <h2 className="text-black font-black tracking-[0.4em] text-xl lg:text-3xl uppercase text-center relative z-10">
+              Expertise Map
             </h2>
-            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-2 border-cyan-400 rounded-full z-30 shadow-[0_0_10px_rgba(34,211,238,0.5)]" />
+            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-2 border-black/10 rounded-full z-40" />
           </motion.div>
 
-          {/* Connection Lines (Desktop) */}
-          <div className="hidden lg:block absolute top-full left-1/2 -translate-x-1/2 w-[800px] h-[400px] pointer-events-none">
-            <svg width="800" height="400" viewBox="0 0 800 400" fill="none" className="overflow-visible">
-              <defs>
-                <linearGradient id="lineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.2" />
-                  <stop offset="100%" stopColor="#a855f7" stopOpacity="0.2" />
-                </linearGradient>
-                <filter id="glow">
-                  <feGaussianBlur stdDeviation="2" result="coloredBlur" />
-                  <feMerge>
-                    <feMergeNode in="coloredBlur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              {/* Path Definitions */}
-              {/* Left Branch */}
-              <AnimatedPath d="M400 0 V60 H160 V120" color="#22d3ee" />
-              {/* Right Branch */}
-              <AnimatedPath d="M400 0 V60 H640 V120" color="#a855f7" />
-              {/* Center Branch */}
-              <AnimatedPath d="M400 0 V240" color="#6366f1" />
-
-              {/* Anchor Dots at Ends */}
-              <motion.circle cx="160" cy="120" r="4" fill="#22d3ee" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ delay: 1 }} />
-              <motion.circle cx="640" cy="120" r="4" fill="#a855f7" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ delay: 1 }} />
-              <motion.circle cx="400" cy="240" r="4" fill="#6366f1" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ delay: 1 }} />
-            </svg>
-          </div>
-        </div>
-
-        {/* Skill Clusters */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-32 gap-y-24 lg:gap-y-40 relative">
-          
-          {/* TOP LEFT: Frontend */}
-          <SkillCluster 
-            title="Frontend Ecosystem" 
-            skills={groups.frontend} 
-            className="lg:justify-self-end"
-            accentColor="border-cyan-400/20"
-            delay={0.2}
-          />
-
-          {/* TOP RIGHT: Backend */}
-          <SkillCluster 
-            title="Backend Architecture" 
-            skills={groups.backend} 
-            className="lg:justify-self-start"
-            accentColor="border-purple-400/20"
-            delay={0.4}
-          />
-
-          {/* BOTTOM CENTER (Spanning) */}
-          <div className="lg:col-span-2 flex justify-center lg:mt-24">
-            <SkillCluster 
-              title="Languages & Tools" 
-              skills={groups.general} 
-              center 
-              accentColor="border-indigo-400/20"
-              delay={0.6}
+          {/* Spine and Clusters Container */}
+          <div className="w-full relative flex flex-col items-center">
+            
+            {/* The Spinal Cord (Vertical Line) */}
+            <motion.div 
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-black/20 via-black/10 to-transparent z-0"
+              initial={{ height: 0 }}
+              whileInView={{ height: '100%' }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.5, ease: "easeInOut" }}
             />
-          </div>
 
+            {/* Clusters Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-32 gap-y-12 lg:gap-y-24 w-full relative z-10">
+              {categories.map((cat, idx) => (
+                <SkillCluster 
+                  key={cat.name}
+                  category={cat}
+                  index={idx}
+                />
+              ))}
+            </div>
+
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function AnimatedPath({ d, color }) {
-  return (
-    <>
-      {/* Base Path (Static/Faint) */}
-      <path d={d} stroke="black" strokeWidth="1.5" strokeOpacity="0.08" />
-      
-      {/* Animated Growth Path */}
-      <motion.path 
-        d={d} 
-        stroke={color} 
-        strokeWidth="1.5" 
-        strokeOpacity="0.3"
-        initial={{ pathLength: 0 }} 
-        whileInView={{ pathLength: 1 }} 
-        transition={{ duration: 1.5, ease: "easeInOut" }}
-        viewport={{ once: true }}
-      />
-
-      {/* Energy Pulse Path */}
-      <motion.path 
-        d={d} 
-        stroke={color} 
-        strokeWidth="2.5" 
-        strokeOpacity="0.6"
-        filter="url(#glow)"
-        initial={{ pathLength: 0.1, pathOffset: 0 }}
-        animate={{ pathOffset: 1 }}
-        transition={{ 
-          duration: 3, 
-          repeat: Infinity, 
-          ease: "linear",
-          repeatDelay: 1
-        }}
-      />
-    </>
-  );
-}
-
-function SkillCluster({ title, skills, className = "", center = false, delay = 0, accentColor = "" }) {
+function SkillCluster({ category, index }) {
+  const isEven = index % 2 === 0;
+  
   return (
     <motion.div 
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay }}
+      initial={{ opacity: 0, x: isEven ? -30 : 30 }}
+      whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
-      className={`flex flex-col ${center ? 'items-center' : ''} ${className} w-full max-w-xl`}
+      transition={{ duration: 0.8, delay: index * 0.1 }}
+      className={`relative flex flex-col ${isEven ? 'md:items-end md:text-right' : 'md:items-start md:text-left'} items-center`}
     >
-      <div className={`flex flex-wrap gap-4 justify-center p-6 rounded-3xl border border-transparent hover:${accentColor} transition-all duration-500 bg-white shadow-[0_0_40px_rgba(0,0,0,0.02)] hover:shadow-[0_15px_40px_rgba(0,0,0,0.05)]`}>
-        {skills.map((skill, idx) => (
-          <motion.div
-            key={skill.id}
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ delay: delay + (idx * 0.05) }}
-            viewport={{ once: true }}
-            whileHover={{ scale: 1.08, y: -2 }}
-            className="px-5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-neutral-800 text-xs font-bold uppercase tracking-widest transition-all duration-300 flex items-center gap-2.5 cursor-default group hover:bg-white hover:border-black/10 hover:shadow-lg hover:shadow-black/5"
-          >
-            {skill.icon_url && (
-              <img src={skill.icon_url} alt="" className="w-4 h-4 object-contain opacity-50 group-hover:opacity-100 transition-opacity" />
-            )}
-            {skill.name}
-          </motion.div>
-        ))}
+      {/* Horizontal Connector Line (Desktop Only) */}
+      <div className={`hidden md:block absolute top-10 ${isEven ? 'left-full w-16' : 'right-full w-16'} h-px bg-black/10 z-0`}>
+        <motion.div 
+          initial={{ width: 0 }}
+          whileInView={{ width: '100%' }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.5 + (index * 0.1) }}
+          className="h-full bg-gradient-to-r from-cyan-400/40 to-purple-500/40 shadow-[0_0_8px_rgba(34,211,238,0.3)]"
+        />
+        {/* Connection Pulse Dot */}
+        <motion.div 
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          animate={{ opacity: [1, 0.4, 1] }}
+          transition={{ repeat: Infinity, duration: 2, delay: index * 0.5 }}
+          className={`absolute top-1/2 -translate-y-1/2 ${isEven ? 'left-0' : 'right-0'} w-2 h-2 rounded-full bg-black/10`} 
+        />
+      </div>
+
+      {/* Cluster Content */}
+      <div className="w-full max-w-md group">
+        <div className="mb-4 flex items-center gap-3 justify-center md:justify-start">
+          <span className={`text-[10px] font-black uppercase tracking-[0.2em] text-black/40 px-3 py-1 rounded-full border border-black/5 bg-neutral-50 group-hover:text-black transition-colors`}>
+            {category.name}
+          </span>
+          <div className="flex-1 h-px bg-black/[0.03] md:group-hover:bg-black/5 transition-colors" />
+        </div>
+
+        <div className="flex flex-wrap gap-3 justify-center md:justify-start">
+          {category.items.map((skill, sIdx) => (
+            <motion.div
+              key={skill.id}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              transition={{ delay: (index * 0.1) + (sIdx * 0.05) }}
+              viewport={{ once: true }}
+              whileHover={{ scale: 1.05, y: -2 }}
+              className="px-4 py-2 bg-white border border-black/[0.05] rounded-xl text-black/60 text-[11px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-2 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] hover:border-black/10 hover:text-black"
+            >
+              {skill.icon_url && (
+                <img src={skill.icon_url} alt="" className="w-3.5 h-3.5 object-contain grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all" />
+              )}
+              {skill.name}
+            </motion.div>
+          ))}
+        </div>
       </div>
     </motion.div>
   );

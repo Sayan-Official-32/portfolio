@@ -1576,11 +1576,23 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold mb-1">Branch / Category *</label>
-                  <select value={s_category} onChange={e => setSCategory(e.target.value)} className="w-full border p-2 rounded text-sm focus:outline-black">
-                    <option value="Frontend">Frontend (Left Branch)</option>
-                    <option value="Backend">Backend (Right Branch)</option>
-                    <option value="General">General / Languages / Tools (Bottom Branch)</option>
-                  </select>
+                  <input 
+                    list="skill-categories"
+                    required 
+                    type="text" 
+                    value={s_category} 
+                    onChange={e => setSCategory(e.target.value)} 
+                    className="w-full border p-2 rounded text-sm focus:outline-black" 
+                    placeholder="e.g. Frontend, Backend, AI/ML, Tools..."
+                  />
+                  <datalist id="skill-categories">
+                    <option value="Frontend" />
+                    <option value="Backend" />
+                    <option value="AI / ML" />
+                    <option value="Tools & DevOps" />
+                    <option value="General" />
+                    <option value="Design" />
+                  </datalist>
                 </div>
                 <div>
                   <label className="block text-sm font-semibold mb-1">Skill Icon</label>
