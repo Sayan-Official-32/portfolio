@@ -2,6 +2,10 @@
 
 This is a personal portfolio website built using Vite+React, Tailwind CSS, and Framer Motion to showcase my skills, projects, and experience.
 
+## Demo images
+
+![alt text](public/assets/preview/preview.png)
+
 ## Features
 - **Responsive Design** – Works on all screen sizes.
 - **Smooth Animations** – Powered by Framer Motion for interactive user experience.
@@ -13,10 +17,6 @@ This is a personal portfolio website built using Vite+React, Tailwind CSS, and F
 - **Frontend:** React.js
 - **Styling:** Tailwind CSS
 - **Animations:** Framer Motion
-
-## Demo images
-
-![alt text](public/assets/preview/preview.png)
 
 ## Installation & Setup
 
