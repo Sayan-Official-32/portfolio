@@ -43,7 +43,7 @@ export default function Projects() {
   });
 
   return (
-    <div className="bg-black px-5 lg:px-28 py-8 my-8 lg:py-16 lg:my-16" id="projects">
+    <div className="bg-black px-5 lg:px-28 py-12 lg:py-20" id="projects">
       <h2 className="text-2xl lg:text-4xl text-center text-white font-medium">
         My <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">Projects</span>
       </h2>

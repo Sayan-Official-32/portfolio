@@ -1,10 +1,25 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
-import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff, FiGrid, FiList } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff, FiGrid, FiList, FiStar } from 'react-icons/fi';
 import { useSecureSession } from '../hooks/useSecureSession';
 import { useSessionTimer } from '../hooks/useSessionTimer';
 import { getRandomColor } from '../utils/colors';
+
+const LevelBadge = ({ level }) => {
+  const colors = {
+    'Beginner': 'bg-blue-50 text-blue-500 border-blue-100',
+    'Intermediate': 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    'Advanced': 'bg-purple-50 text-purple-600 border-purple-100',
+    'Expert': 'bg-amber-50 text-amber-600 border-amber-200'
+  };
+  return (
+    <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${colors[level] || 'bg-gray-50 text-gray-400 border-gray-100'}`}>
+      {level}
+    </span>
+  );
+};
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('projects'); // Defaulting to projects tab now
@@ -55,12 +70,36 @@ export default function AdminDashboard() {
 
   // ================= SKILLS FORM STATE =================
   const [skills, setSkills] = useState([]);
+  const [skillCategories, setSkillCategories] = useState([]);
   const [s_editingId, setSEditingId] = useState(null);
   const [s_name, setSName] = useState('');
   const [s_iconFile, setSIconFile] = useState(null);
   const [s_iconUrl, setSIconUrl] = useState('');
-  const [s_category, setSCategory] = useState('Frontend');
+  const [s_categoryId, setSCategoryId] = useState('');
+  const [s_level, setSLevel] = useState('Intermediate');
+  const [s_priority, setSPriority] = useState(0);
+  const [s_isFeatured, setSIsFeatured] = useState(false);
   const [s_error, setSError] = useState('');
+
+  // ================= CATEGORY FORM STATE =================
+  const [cat_editingId, setCatEditingId] = useState(null);
+  const [cat_name, setCatName] = useState('');
+  const [cat_position, setCatPosition] = useState('left');
+  const [cat_displayOrder, setCatDisplayOrder] = useState(0);
+  const [cat_iconName, setCatIconName] = useState('');
+  const [cat_description, setCatDescription] = useState('');
+  const [skills_activeSection, setSkillsActiveSection] = useState('skills'); // 'skills' or 'categories'
+
+  const groupedSkills = useMemo(() => {
+    return skillCategories.map(cat => ({
+      ...cat,
+      items: skills.filter(s => s.category_id === cat.id)
+    }));
+  }, [skills, skillCategories]);
+
+  const uncategorizedSkills = useMemo(() => {
+    return skills.filter(s => !s.category_id);
+  }, [skills]);
 
   // ================= EDUCATION FORM STATE =================
   const [educations, setEducations] = useState([]);
@@ -141,13 +180,27 @@ export default function AdminDashboard() {
 
   const fetchData = async () => {
     setLoading(true);
-    await Promise.all([fetchExperiences(), fetchProjects(), fetchCertifications(), fetchSkills(), fetchResume(), fetchLibrary(), fetchEducation()]);
+    await Promise.all([
+      fetchExperiences(), 
+      fetchProjects(), 
+      fetchCertifications(), 
+      fetchSkillCategories(),
+      fetchSkills(), 
+      fetchResume(), 
+      fetchLibrary(), 
+      fetchEducation()
+    ]);
     setLoading(false);
   };
 
   const fetchSkills = async () => {
-    let { data, error } = await supabase.from('skills').select('*').order('created_at', { ascending: false });
+    let { data, error } = await supabase.from('skills').select('*, skill_categories(*)').order('priority', { ascending: true });
     if (!error) setSkills(data);
+  };
+
+  const fetchSkillCategories = async () => {
+    let { data, error } = await supabase.from('skill_categories').select('*').order('display_order', { ascending: true });
+    if (!error) setSkillCategories(data || []);
   };
 
   const fetchEducation = async () => {
@@ -176,15 +229,13 @@ export default function AdminDashboard() {
   };
 
   const fetchLibrary = async () => {
-    const [foldersRes, booksRes, settingsRes, skillsRes] = await Promise.all([
+    const [foldersRes, booksRes, settingsRes] = await Promise.all([
       supabase.from('library_folders').select('*').order('name'),
       supabase.from('library_books').select('*').order('title'),
-      supabase.from('site_settings').select('library_username, library_password').eq('id', 1).single(),
-      supabase.from('skills').select('*').order('created_at', { ascending: true })
+      supabase.from('site_settings').select('library_username, library_password').eq('id', 1).single()
     ]);
     if (!foldersRes.error) setLibFolders(foldersRes.data || []);
     if (!booksRes.error) setLibBooks(booksRes.data || []);
-    if (!skillsRes.error) setSkills(skillsRes.data || []);
     if (settingsRes.data) {
       setLibUsername(settingsRes.data.library_username || '');
       setLibPassword(settingsRes.data.library_password || '');
@@ -400,11 +451,12 @@ export default function AdminDashboard() {
 
   // ================= SKILL HANDLERS =================
   const resetSkillForm = () => {
-    setSEditingId(null); setSName(''); setSIconFile(null); setSIconUrl(''); setSCategory('Frontend'); setSError('');
+    setSEditingId(null); setSName(''); setSIconFile(null); setSIconUrl(''); setSCategoryId(''); setSLevel('Intermediate'); setSPriority(0); setSIsFeatured(false); setSError('');
   };
 
   const editSkill = (skill) => {
-    setSEditingId(skill.id); setSName(skill.name); setSIconUrl(skill.icon_url); setSIconFile(null); setSCategory(skill.category || 'Frontend');
+    setSEditingId(skill.id); setSName(skill.name); setSIconUrl(skill.icon_url); setSIconFile(null); 
+    setSCategoryId(skill.category_id || ''); setSLevel(skill.level || 'Intermediate'); setSPriority(skill.priority || 0); setSIsFeatured(skill.is_featured || false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -412,6 +464,11 @@ export default function AdminDashboard() {
     if (!window.confirm("Are you sure?")) return;
     await supabase.from('skills').delete().eq('id', id);
     fetchSkills();
+  };
+
+  const toggleSkillFeatured = async (skill) => {
+    const { error } = await supabase.from('skills').update({ is_featured: !skill.is_featured }).eq('id', skill.id);
+    if (!error) fetchSkills();
   };
 
   const handleSkillSubmit = async (e) => {
@@ -423,16 +480,21 @@ export default function AdminDashboard() {
       if (s_iconFile) {
         uploadedIconUrl = await uploadFile(s_iconFile, 'skill_icons');
       }
-      if (!uploadedIconUrl && !s_iconFile && !s_editingId) throw new Error('An icon image is required to display your skill.');
-
+      
       const payload = {
         name: s_name,
         icon_url: uploadedIconUrl,
-        category: s_category
+        category_id: s_categoryId || null,
+        level: s_level,
+        priority: s_priority,
+        is_featured: s_isFeatured
       };
 
-      if (s_editingId) await supabase.from('skills').update(payload).eq('id', s_editingId);
-      else await supabase.from('skills').insert(payload);
+      let result;
+      if (s_editingId) result = await supabase.from('skills').update(payload).eq('id', s_editingId);
+      else result = await supabase.from('skills').insert(payload);
+
+      if (result.error) throw result.error;
 
       resetSkillForm(); fetchSkills();
     } catch (err) {
@@ -440,6 +502,38 @@ export default function AdminDashboard() {
     } finally {
       setFormLoading(false);
     }
+  };
+
+  // ================= CATEGORY HANDLERS =================
+  const resetCategoryForm = () => {
+    setCatEditingId(null); setCatName(''); setCatPosition('left'); setCatDisplayOrder(0); setCatIconName(''); setCatDescription('');
+  };
+
+  const editCategory = (cat) => {
+    setCatEditingId(cat.id); setCatName(cat.name); setCatPosition(cat.position || 'left'); setCatDisplayOrder(cat.display_order || 0); setCatIconName(cat.icon_name || ''); setCatDescription(cat.description || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteCategory = async (id) => {
+    if (!window.confirm("Are you sure? Deleting this category will unassign its skills.")) return;
+    await supabase.from('skill_categories').delete().eq('id', id);
+    fetchSkillCategories(); fetchSkills();
+  };
+
+  const handleCategorySubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    try {
+      const payload = { name: cat_name, position: cat_position, display_order: cat_displayOrder, icon_name: cat_iconName, description: cat_description };
+      let result;
+      if (cat_editingId) result = await supabase.from('skill_categories').update(payload).eq('id', cat_editingId);
+      else result = await supabase.from('skill_categories').insert(payload);
+
+      if (result.error) throw result.error;
+      
+      resetCategoryForm(); fetchSkillCategories();
+    } catch (err) { alert(`Error: ${err.message}`); }
+    finally { setFormLoading(false); }
   };
 
   // ================= RESUME HANDLER =================
@@ -501,8 +595,10 @@ export default function AdminDashboard() {
     setFormLoading(true);
     try {
       const payload = { name: lf_name, parent_folder_id: lf_parentId || null };
-      if (lf_editingId) await supabase.from('library_folders').update(payload).eq('id', lf_editingId);
-      else await supabase.from('library_folders').insert(payload);
+      let result;
+      if (lf_editingId) result = await supabase.from('library_folders').update(payload).eq('id', lf_editingId);
+      else result = await supabase.from('library_folders').insert(payload);
+      if (result.error) throw result.error;
       resetFolderForm(); fetchLibrary();
     } catch (err) { alert(`Error: ${err.message}`); }
     finally { setFormLoading(false); }
@@ -542,8 +638,10 @@ export default function AdminDashboard() {
         folder_id: lb_folderId || null, tags: lb_tags,
         pdf_url: pdfUrl, cover_url: coverUrl
       };
-      if (lb_editingId) await supabase.from('library_books').update(payload).eq('id', lb_editingId);
-      else await supabase.from('library_books').insert(payload);
+      let result;
+      if (lb_editingId) result = await supabase.from('library_books').update(payload).eq('id', lb_editingId);
+      else result = await supabase.from('library_books').insert(payload);
+      if (result.error) throw result.error;
       resetBookForm(); fetchLibrary();
     } catch (err) { alert(`Upload Failed! ${err.message}`); }
     finally { setFormLoading(false); }
@@ -565,7 +663,7 @@ export default function AdminDashboard() {
   const getSortedItems = (items, type) => {
     return [...items].sort((a, b) => {
       let valA, valB;
-      const titleField = type === 'experiences' ? 'company' : (type === 'education' ? 'institution' : 'title');
+      const titleField = type === 'experiences' ? 'company' : (type === 'education' ? 'institution' : (type === 'skills' ? 'name' : 'title'));
       const dateField = type === 'experiences' ? 'period' : (type === 'certifications' ? 'issue_date' : 'created_at');
 
       if (sortBy === 'title') {
@@ -582,9 +680,10 @@ export default function AdminDashboard() {
           valA = 0; valB = 0;
         }
       } else {
-        // Date
-        valA = new Date(a[dateField] || a.created_at || 0).getTime();
-        valB = new Date(b[dateField] || b.created_at || 0).getTime();
+        // Date / Priority
+        const field = type === 'skills' ? 'priority' : (type === 'experiences' ? 'period' : (type === 'certifications' ? 'issue_date' : 'created_at'));
+        valA = type === 'skills' ? (a.priority || 0) : new Date(a[field] || a.created_at || 0).getTime();
+        valB = type === 'skills' ? (b.priority || 0) : new Date(b[field] || b.created_at || 0).getTime();
       }
 
       if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
@@ -1027,67 +1126,6 @@ export default function AdminDashboard() {
                     </div>
                   ))}
                   {certifications.length === 0 && <p className="text-gray-500">No certifications found. Add some!</p>}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-        {/* SKILLS TAB */}
-        {activeTab === 'skills' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
-              <h2 className="text-xl font-bold mb-6">{s_editingId ? 'Edit Skill' : 'Add Skill'}</h2>
-              <form onSubmit={handleSkillSubmit} className="space-y-4">
-                {s_error && (
-                  <div className="bg-red-50 text-red-600 p-3 rounded border border-red-200 text-sm font-semibold">
-                    {s_error}
-                  </div>
-                )}
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Skill Name</label>
-                  <input required type="text" value={s_name} onChange={e => setSName(e.target.value)} className="w-full border p-2 rounded focus:outline-black focus:ring-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Icon Image (PNG/SVG/JPG)</label>
-                  <input type="file" accept="image/*" onChange={e => setSIconFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
-                  {s_iconUrl && !s_iconFile && <img src={s_iconUrl} alt="icon" className="mt-2 h-10 object-contain bg-gray-100 p-1 rounded" />}
-                </div>
-                <div className="flex gap-2 pt-2">
-                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
-                    {formLoading ? 'Saving...' : (s_editingId ? 'Update' : 'Add')}
-                  </button>
-                  {s_editingId && (
-                    <button type="button" onClick={resetSkillForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">
-                      Cancel
-                    </button>
-                  )}
-                </div>
-              </form>
-            </div>
-
-            <div className="lg:col-span-2">
-              <h2 className="text-xl font-bold mb-6">Existing Skills</h2>
-              {loading ? (
-                <p>Loading...</p>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {skills.map(skill => (
-                    <div key={skill.id} className="bg-white p-4 rounded-lg border border-gray-200 flex items-center gap-4">
-                      {skill.icon_url ? (
-                        <img src={skill.icon_url} alt={skill.name} className="w-10 h-10 object-contain shrink-0" />
-                      ) : (
-                        <div className="w-10 h-10 bg-gray-50 border rounded shrink-0" />
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-md truncate">{skill.name}</h3>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button onClick={() => editSkill(skill)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14} /></button>
-                        <button onClick={() => deleteSkill(skill.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14} /></button>
-                      </div>
-                    </div>
-                  ))}
-                  {skills.length === 0 && <p className="text-gray-500 col-span-3">No skills found. Add some!</p>}
                 </div>
               )}
             </div>
@@ -1566,76 +1604,271 @@ export default function AdminDashboard() {
 
         {/* SKILLS TAB */}
         {activeTab === 'skills' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-            <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
-              <h2 className="text-xl font-bold mb-6">{s_editingId ? 'Edit Skill' : 'Add Skill'}</h2>
-              <form onSubmit={handleSkillSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Skill Name *</label>
-                  <input required type="text" value={s_name} onChange={e => setSName(e.target.value)} className="w-full border p-2 rounded focus:outline-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Branch / Category *</label>
-                  <input 
-                    list="skill-categories"
-                    required 
-                    type="text" 
-                    value={s_category} 
-                    onChange={e => setSCategory(e.target.value)} 
-                    className="w-full border p-2 rounded text-sm focus:outline-black" 
-                    placeholder="e.g. Frontend, Backend, AI/ML, Tools..."
-                  />
-                  <datalist id="skill-categories">
-                    <option value="Frontend" />
-                    <option value="Backend" />
-                    <option value="AI / ML" />
-                    <option value="Tools & DevOps" />
-                    <option value="General" />
-                    <option value="Design" />
-                  </datalist>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Skill Icon</label>
-                  <input type="file" accept="image/*" onChange={e => setSIconFile(e.target.files[0])} className="w-full border p-2 rounded text-sm" />
-                  {s_iconUrl && !s_iconFile && <img src={s_iconUrl} alt="icon" className="mt-2 h-10 object-contain" />}
-                </div>
-                {s_error && <p className="text-red-500 text-xs">{s_error}</p>}
-                <div className="flex gap-2 pt-2">
-                  <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
-                    {formLoading ? 'Saving...' : (s_editingId ? 'Update Skill' : 'Add Skill')}
-                  </button>
-                  {s_editingId && <button type="button" onClick={resetSkillForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">Cancel</button>}
-                </div>
-              </form>
+          <div className="space-y-8">
+            {/* Sub-Navigation */}
+            <div className="flex border-b border-gray-200">
+              <button 
+                onClick={() => setSkillsActiveSection('skills')}
+                className={`px-6 py-3 font-bold text-sm transition-all border-b-2 ${skills_activeSection === 'skills' ? 'border-black text-black' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
+              >
+                Manage Skills
+              </button>
+              <button 
+                onClick={() => setSkillsActiveSection('categories')}
+                className={`px-6 py-3 font-bold text-sm transition-all border-b-2 ${skills_activeSection === 'categories' ? 'border-black text-black' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
+              >
+                Main Branches / Categories
+              </button>
             </div>
 
-            {/* List */}
-            <div className="lg:col-span-2">
-              <AdminToolbar type="Skills" count={skills.length} />
-              {loading ? <p>Loading...</p> : (
-                <div className={viewMode === 'grid' ? "space-y-3" : "grid grid-cols-1 md:grid-cols-2 gap-3"}>
-                  {getSortedItems(skills, 'skills').map(skill => (
-                    <div key={skill.id} className="bg-white p-4 rounded-lg border flex justify-between items-center hover:border-black transition-colors">
-                      <div className="flex items-center gap-4 min-w-0">
-                        {skill.icon_url ? (
-                          <img src={skill.icon_url} alt="icon" className="w-10 h-10 object-contain shrink-0" />
-                        ) : (
-                          <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400 shrink-0">?</div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="font-bold truncate">{skill.name}</p>
-                          <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">{skill.category || 'Frontend'}</p>
-                        </div>
+            {skills_activeSection === 'skills' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                {/* Skill Form */}
+                <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
+                  <h2 className="text-xl font-bold mb-6">{s_editingId ? 'Edit Skill' : 'Add New Skill'}</h2>
+                  <form onSubmit={handleSkillSubmit} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Skill Name *</label>
+                      <input required type="text" value={s_name} onChange={e => setSName(e.target.value)} className="w-full border p-2 rounded focus:outline-black" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Branch / Category *</label>
+                      <select required value={s_categoryId} onChange={e => setSCategoryId(e.target.value)} className="w-full border p-2 rounded text-sm focus:outline-black">
+                        <option value="">Select a Branch...</option>
+                        {skillCategories.map(cat => (
+                          <option key={cat.id} value={cat.id}>{cat.name} ({cat.position})</option>
+                        ))}
+                      </select>
+                      <button type="button" onClick={() => setSkillsActiveSection('categories')} className="text-xs text-blue-600 hover:underline mt-1 font-bold">Manage Branches &rarr;</button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-sm font-semibold mb-1">Level</label>
+                        <select value={s_level} onChange={e => setSLevel(e.target.value)} className="w-full border p-2 rounded text-sm focus:outline-black">
+                          <option value="Beginner">Beginner</option>
+                          <option value="Intermediate">Intermediate</option>
+                          <option value="Advanced">Advanced</option>
+                          <option value="Expert">Expert</option>
+                        </select>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button onClick={() => editSkill(skill)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14} /></button>
-                        <button onClick={() => deleteSkill(skill.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"><FiTrash2 size={14} /></button>
+                      <div>
+                        <label className="block text-sm font-semibold mb-1">Priority / Order</label>
+                        <input type="number" value={s_priority} onChange={e => setSPriority(Number(e.target.value))} className="w-full border p-2 rounded text-sm focus:outline-black" />
                       </div>
                     </div>
-                  ))}
+
+                    <div className="flex items-center gap-2">
+                      <input type="checkbox" id="is_featured" checked={s_isFeatured} onChange={e => setSIsFeatured(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-black focus:ring-black" />
+                      <label htmlFor="is_featured" className="text-sm font-semibold select-none cursor-pointer">Feature this skill (Highlights it in UI)</label>
+                    </div>
+                    {s_error && <p className="text-red-500 text-xs">{s_error}</p>}
+                    <div className="flex gap-2 pt-2">
+                      <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                        {formLoading ? 'Saving...' : (s_editingId ? 'Update Skill' : 'Add Skill')}
+                      </button>
+                      {s_editingId && <button type="button" onClick={resetSkillForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">Cancel</button>}
+                    </div>
+                  </form>
                 </div>
-              )}
-            </div>
+
+                {/* Skill List Tree Format */}
+                <div className="lg:col-span-2 space-y-10">
+                  <div className="flex justify-between items-center">
+                    <h2 className="text-xl font-bold uppercase tracking-widest text-black/40">Neural Tree View</h2>
+                    <AdminToolbar type="Skills" count={skills.length} />
+                  </div>
+                  
+                  {loading ? (
+                    <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                      <div className="w-10 h-10 border-4 border-black/10 border-t-black rounded-full animate-spin" />
+                      <p className="text-[10px] font-black uppercase tracking-widest text-black/20">Syncing Neurons...</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-16 pb-20">
+                      <AnimatePresence mode="popLayout">
+                        {groupedSkills.map((group, gIdx) => (
+                          <motion.div 
+                            key={group.id} 
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: gIdx * 0.1 }}
+                            className="relative"
+                          >
+                            <div className="flex items-center gap-4 mb-6 sticky top-0 bg-white/80 backdrop-blur-md py-3 z-10 border-b border-black/[0.03]">
+                              <div className="w-10 h-10 bg-gradient-to-br from-neutral-900 to-black text-white rounded-xl flex items-center justify-center text-[10px] font-black uppercase shadow-xl shadow-black/20">
+                                {group.position ? group.position.charAt(0) : 'G'}
+                              </div>
+                              <div className="flex flex-col">
+                                <h3 className="font-black text-base uppercase tracking-[0.2em] leading-none">{group.name}</h3>
+                                <span className="text-[9px] font-black uppercase tracking-widest text-black/30 mt-1">{group.position || 'GENERAL'} BRANCH • {group.items.length} NODES</span>
+                              </div>
+                              <div className="flex-1 h-px bg-gradient-to-r from-black/10 to-transparent ml-4" />
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {group.items.map((skill) => (
+                                <motion.div
+                                  layout
+                                  key={skill.id}
+                                  initial={{ opacity: 0, scale: 0.95 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  whileHover={{ y: -4 }}
+                                  className={`relative group bg-white rounded-2xl border ${skill.is_featured ? 'border-yellow-200 shadow-yellow-100/50' : 'border-black/[0.04] shadow-black/5'} p-4 flex justify-between items-center transition-all duration-300 shadow-lg hover:shadow-xl hover:border-black/10`}
+                                >
+                                  <div className="flex items-center gap-4 min-w-0">
+                                    <div className="relative">
+                                      {skill.icon_url ? (
+                                        <img src={skill.icon_url} alt="icon" className="w-12 h-12 object-contain shrink-0 p-1 bg-gray-50 rounded-xl" />
+                                      ) : (
+                                        <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center text-gray-300 shrink-0 text-xs font-bold border border-dashed">?</div>
+                                      )}
+                                      {skill.is_featured && (
+                                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 rounded-full border-2 border-white flex items-center justify-center shadow-sm">
+                                          <div className="w-1 h-1 bg-white rounded-full animate-ping" />
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <p className="font-black text-sm uppercase tracking-wider truncate flex items-center gap-2">{skill.name}</p>
+                                      <div className="flex items-center gap-2 mt-1">
+                                        <LevelBadge level={skill.level} />
+                                        <span className="text-[9px] font-black text-black/20 uppercase tracking-tighter">PRIORITY {skill.priority}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0">
+                                    <button 
+                                      onClick={() => toggleSkillFeatured(skill)}
+                                      className={`p-2 rounded-lg transition-all ${skill.is_featured ? 'bg-yellow-50 text-yellow-600 hover:bg-yellow-100' : 'bg-gray-50 text-gray-300 hover:text-yellow-500'}`}
+                                    >
+                                      <FiStar size={14} fill={skill.is_featured ? "currentColor" : "none"} />
+                                    </button>
+                                    <button onClick={() => editSkill(skill)} className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:bg-black hover:text-white transition-all"><FiEdit2 size={14} /></button>
+                                    <button onClick={() => deleteSkill(skill.id)} className="p-2 bg-red-50 text-red-400 rounded-lg hover:bg-red-500 hover:text-white transition-all"><FiTrash2 size={14} /></button>
+                                  </div>
+                                </motion.div>
+                              ))}
+                              {group.items.length === 0 && (
+                                <div className="col-span-full py-8 border-2 border-dashed border-black/5 rounded-2xl flex items-center justify-center">
+                                  <p className="text-[10px] font-black uppercase tracking-[0.3em] text-black/10 italic">Empty Neural Node</p>
+                                </div>
+                              )}
+                            </div>
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
+
+                      {uncategorizedSkills.length > 0 && (
+                        <div className="relative">
+                          <div className="flex items-center gap-4 mb-6 sticky top-0 bg-white/80 backdrop-blur-md py-3 z-10 border-b border-red-100/50">
+                            <div className="w-10 h-10 bg-red-500 text-white rounded-xl flex items-center justify-center text-[10px] font-black uppercase shadow-xl shadow-red-200">!</div>
+                            <div className="flex flex-col">
+                              <h3 className="font-black text-base uppercase tracking-[0.2em] leading-none text-red-500">Uncategorized</h3>
+                              <span className="text-[9px] font-black uppercase tracking-widest text-red-300 mt-1">Needs branch assignment</span>
+                            </div>
+                            <div className="flex-1 h-px bg-gradient-to-r from-red-100 to-transparent ml-4" />
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {uncategorizedSkills.map(skill => (
+                              <div key={skill.id} className="bg-white p-4 rounded-2xl border border-red-100 flex justify-between items-center group shadow-sm hover:shadow-md transition-all">
+                                <div className="flex items-center gap-4 min-w-0">
+                                  <div className="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center text-red-200 shrink-0 text-xs font-bold border border-dashed border-red-200">?</div>
+                                  <div className="min-w-0">
+                                    <p className="font-black text-sm text-red-500 uppercase tracking-wider truncate">{skill.name}</p>
+                                    <p className="text-[9px] font-bold text-red-300 uppercase mt-1">Status: Orphan Node</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button onClick={() => editSkill(skill)} className="p-2 bg-gray-50 rounded-lg hover:bg-black hover:text-white transition-all"><FiEdit2 size={14} /></button>
+                                  <button onClick={() => deleteSkill(skill.id)} className="p-2 bg-red-50 text-red-400 rounded-lg hover:bg-red-500 hover:text-white transition-all"><FiTrash2 size={14} /></button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                {/* Category Form */}
+                <div className="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 h-fit">
+                  <h2 className="text-xl font-bold mb-6">{cat_editingId ? 'Edit Branch' : 'Add New Branch'}</h2>
+                  <form onSubmit={handleCategorySubmit} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Branch Name *</label>
+                      <input required type="text" value={cat_name} onChange={e => setCatName(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="e.g. Frontend, Machine Learning" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Branch Position *</label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {['left', 'center', 'right'].map(pos => (
+                          <button 
+                            key={pos}
+                            type="button"
+                            onClick={() => setCatPosition(pos)}
+                            className={`py-2 text-xs font-bold uppercase tracking-wider rounded border transition-all ${cat_position === pos ? 'bg-black text-white border-black' : 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300'}`}
+                          >
+                            {pos}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Display Order</label>
+                      <input type="number" value={cat_displayOrder} onChange={e => setCatDisplayOrder(Number(e.target.value))} className="w-full border p-2 rounded text-sm focus:outline-black" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Icon Name (Optional)</label>
+                      <input type="text" value={cat_iconName} onChange={e => setCatIconName(e.target.value)} className="w-full border p-2 rounded text-sm focus:outline-black" placeholder="e.g. brain, server, database, cpu, monitor" />
+                      <p className="text-[10px] text-gray-400 mt-1">Available: monitor, server, cpu, layers, database, code, box, zap, globe, cloud, shield, brain</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-1">Description (Optional)</label>
+                      <textarea rows="3" value={cat_description} onChange={e => setCatDescription(e.target.value)} className="w-full border p-2 rounded text-sm focus:outline-black" placeholder="Brief description shown on the skill card..." />
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                      <button disabled={formLoading} type="submit" className="flex-1 bg-black text-white py-2 rounded font-bold hover:bg-gray-800 disabled:opacity-50">
+                        {formLoading ? 'Saving...' : (cat_editingId ? 'Update Branch' : 'Create Branch')}
+                      </button>
+                      {cat_editingId && <button type="button" onClick={resetCategoryForm} className="bg-gray-200 px-4 rounded font-bold hover:bg-gray-300">Cancel</button>}
+                    </div>
+                  </form>
+                </div>
+
+                {/* Category List */}
+                <div className="lg:col-span-2">
+                  <h2 className="text-xl font-bold mb-6">Configured Branches ({skillCategories.length})</h2>
+                  <div className="space-y-3">
+                    {skillCategories.map(cat => (
+                      <div key={cat.id} className="bg-white p-4 rounded-lg border flex justify-between items-center hover:border-black transition-all group">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 bg-neutral-900 text-white rounded-lg flex items-center justify-center font-black text-xs uppercase shadow-lg shadow-black/10">
+                            {cat.position ? cat.position.charAt(0) : 'B'}
+                          </div>
+                          <div>
+                            <p className="font-bold text-lg leading-none">{cat.name}</p>
+                            <p className="text-[10px] text-black/40 font-black uppercase tracking-widest mt-1">
+                              {cat.position || 'N/A'} • Order: {cat.display_order} • Icon: {cat.icon_name || 'none'} • {skills.filter(s => s.category_id === cat.id).length} Skills
+                            </p>
+                            {cat.description && <p className="text-[11px] text-black/30 mt-1 line-clamp-1">{cat.description}</p>}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button onClick={() => editCategory(cat)} className="p-2 bg-gray-100 rounded hover:bg-gray-200 transition-colors"><FiEdit2 size={14} /></button>
+                          <button onClick={() => deleteCategory(cat.id)} className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200 transition-colors"><FiTrash2 size={14} /></button>
+                        </div>
+                      </div>
+                    ))}
+                    {skillCategories.length === 0 && (
+                      <p className="text-gray-500 text-center py-10 bg-gray-50 border border-dashed rounded-xl">No branches configured yet.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
