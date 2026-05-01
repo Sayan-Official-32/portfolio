@@ -93,8 +93,8 @@ export default function AdminLogin() {
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
     if (err) setError(err.message);
     else {
-      // Store fixed expiry: 10 minutes from now — persists across refreshes
-      sessionStorage.setItem('admin_expiry', String(Date.now() + 10 * 60 * 1000));
+      // Store fixed expiry: 30 minutes from now — persists across refreshes
+      sessionStorage.setItem('admin_expiry', String(Date.now() + 30 * 60 * 1000));
       navigate('/admin');
     }
     setLoading(false);
