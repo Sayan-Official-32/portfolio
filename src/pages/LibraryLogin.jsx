@@ -335,11 +335,11 @@ export default function LibraryLogin() {
                 transition={{ delay: 0.4, duration: 0.55 }}
                 className="text-black text-5xl font-extrabold leading-[1.08] tracking-tighter"
               >
-                Personal
-                <br />
                 Digital
                 <br />
-                Library.
+                Library
+                <br />
+                Login 
               </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 16 }}

@@ -169,9 +169,7 @@ export default function AdminLogin() {
               >
                 Admin
                 <br />
-                Control
-                <br />
-                Panel.
+                Login
               </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
