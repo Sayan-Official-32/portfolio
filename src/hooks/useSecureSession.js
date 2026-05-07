@@ -32,7 +32,20 @@ export function useSecureSession(expiryKey, onExpire, storageType = 'sessionStor
     checkExpiry();
 
     // Check every second
-    const interval = setInterval(checkExpiry, 1000);
+    const interval = setInterval(() => {
+      checkExpiry();
+      
+      // If the user is actively viewing the tab, push the expiry timestamp forward by 1s.
+      // This effectively pauses the timer. When they visit another tab/site, the page
+      // becomes hidden, this block stops executing, and the timer resumes ticking down.
+      if (document.visibilityState === 'visible') {
+        const storage = window[storageType];
+        const expiry = storage.getItem(expiryKey);
+        if (expiry) {
+          storage.setItem(expiryKey, String(Number(expiry) + 1000));
+        }
+      }
+    }, 1000);
     return () => clearInterval(interval);
-  }, [checkExpiry]);
+  }, [checkExpiry, expiryKey, storageType]);
 }
