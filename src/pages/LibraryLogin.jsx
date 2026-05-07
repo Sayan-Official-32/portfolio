@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
@@ -35,75 +35,81 @@ function FloatingDots() {
   );
 }
 
-function EyeIcon({ open }) {
-  return open ? (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-      <line x1="1" y1="1" x2="23" y2="23" />
-    </svg>
-  ) : (
-    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
-function LoginField({ label, icon, type, value, onChange, placeholder, autoComplete, children }) {
-  return (
-    <div>
-      <label className="block text-white/35 text-[10px] font-bold mb-2 uppercase tracking-[0.18em]">{label}</label>
-      <div className="relative group">
-        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-white/20 group-focus-within:text-white/50 transition-colors duration-200">
-          {icon}
-        </div>
-        <input
-          type={type}
-          value={value}
-          onChange={onChange}
-          required
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          className="w-full bg-white/[0.04] border border-white/[0.07] rounded-xl pl-11 pr-4 py-3.5 text-white text-sm placeholder-white/[0.14] focus:outline-none focus:border-white/25 focus:bg-white/[0.07] transition-all duration-200 font-sora"
-        />
-        {children}
-      </div>
-    </div>
-  );
-}
 
 export default function LibraryLogin() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPw, setShowPw] = useState(false);
+  const [pin, setPin] = useState(['', '', '', '']);
+  const inputRefs = [useRef(), useRef(), useRef(), useRef()];
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const handlePinChange = (index, value) => {
+    if (!/^\d*$/.test(value)) return;
+    const newPin = [...pin];
+    newPin[index] = value.slice(-1); // Take last digit if pasted/typed
+    setPin(newPin);
+    setError('');
+
+    // Auto-advance
+    if (value && index < 3) {
+      inputRefs[index + 1].current.focus();
+    }
+  };
+
+  const handleKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !pin[index] && index > 0) {
+      inputRefs[index - 1].current.focus();
+    }
+  };
+
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
+    if (!pastedData) return;
+    
+    const newPin = [...pin];
+    for (let i = 0; i < pastedData.length; i++) {
+      newPin[i] = pastedData[i];
+    }
+    setPin(newPin);
+    
+    // Focus last filled input or next empty
+    const focusIndex = Math.min(pastedData.length, 3);
+    if (focusIndex < 4 && newPin[focusIndex] === '') {
+      inputRefs[focusIndex].current.focus();
+    } else {
+      inputRefs[3].current.focus();
+    }
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
+    const enteredPin = pin.join('');
+    if (enteredPin.length !== 4) {
+      setError('Please enter a 4-digit PIN.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
       const { data, error: fetchError } = await supabase
         .from('site_settings')
-        .select('library_username, library_password')
+        .select('library_password')
         .eq('id', 1)
         .single();
 
       if (fetchError || !data) { setError('Configuration error. Contact the administrator.'); return; }
-      if (!data.library_username || !data.library_password) { setError('Library access has not been configured yet.'); return; }
+      if (!data.library_password) { setError('Library access has not been configured yet.'); return; }
 
-      if (data.library_username === username && data.library_password === password) {
+      if (data.library_password === enteredPin) {
         sessionStorage.setItem('library_auth', 'true');
         // Store fixed expiry: 30 minutes from now — persists across refreshes
         sessionStorage.setItem('library_expiry', String(Date.now() + 30 * 60 * 1000));
         navigate('/library/browse');
       } else {
-        setError('Invalid credentials. Access denied.');
+        setError('Invalid PIN. Access denied.');
+        setPin(['', '', '', '']);
+        inputRefs[0].current.focus();
       }
     } catch {
       setError('Connection error. Please try again.');
@@ -181,48 +187,29 @@ export default function LibraryLogin() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.45 }}
               onSubmit={handleLogin}
-              className="space-y-4"
+              className="space-y-6"
             >
-              <LoginField
-                label="Username"
-                autoComplete="username"
-                type="text"
-                value={username}
-                onChange={e => setUsername(e.target.value)}
-                placeholder="Enter your username"
-                icon={
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                }
-              />
-
-              <LoginField
-                label="Password"
-                autoComplete="current-password"
-                type={showPw ? 'text' : 'password'}
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                icon={
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                }
-              >
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onClick={() => setShowPw(v => !v)}
-                  className="absolute inset-y-0 right-0 px-4 flex items-center text-white/25 hover:text-white/60 transition-colors"
-                >
-                  <EyeIcon open={showPw} />
-                </button>
-              </LoginField>
+              <div>
+                <label className="block text-white/35 text-[10px] font-bold mb-3 uppercase tracking-[0.18em] text-center">
+                  Enter 4-Digit PIN
+                </label>
+                <div className="flex justify-center gap-3" onPaste={handlePaste}>
+                  {pin.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={inputRefs[index]}
+                      type="password"
+                      inputMode="numeric"
+                      pattern="\d*"
+                      maxLength={1}
+                      value={digit}
+                      onChange={e => handlePinChange(index, e.target.value)}
+                      onKeyDown={e => handleKeyDown(index, e)}
+                      className="w-14 h-14 bg-white/[0.04] border border-white/[0.07] rounded-xl text-center text-white text-2xl font-bold focus:outline-none focus:border-white/25 focus:bg-white/[0.07] transition-all duration-200"
+                    />
+                  ))}
+                </div>
+              </div>
 
               {/* Error */}
               <AnimatePresence>

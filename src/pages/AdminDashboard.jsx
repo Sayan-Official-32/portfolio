@@ -133,8 +133,7 @@ export default function AdminDashboard() {
   // ================= LIBRARY FORM STATE =================
   const [lib_folders, setLibFolders] = useState([]);
   const [lib_books, setLibBooks] = useState([]);
-  const [lib_username, setLibUsername] = useState('');
-  const [lib_password, setLibPassword] = useState('');
+  const [lib_pin, setLibPin] = useState('');
   const [lib_showPass, setLibShowPass] = useState(false);
   const [lib_credsSaved, setLibCredsSaved] = useState(false);
   const [lib_activeSection, setLibActiveSection] = useState('books');
@@ -232,13 +231,12 @@ export default function AdminDashboard() {
     const [foldersRes, booksRes, settingsRes] = await Promise.all([
       supabase.from('library_folders').select('*').order('name'),
       supabase.from('library_books').select('*').order('title'),
-      supabase.from('site_settings').select('library_username, library_password').eq('id', 1).single()
+      supabase.from('site_settings').select('library_password').eq('id', 1).single()
     ]);
     if (!foldersRes.error) setLibFolders(foldersRes.data || []);
     if (!booksRes.error) setLibBooks(booksRes.data || []);
     if (settingsRes.data) {
-      setLibUsername(settingsRes.data.library_username || '');
-      setLibPassword(settingsRes.data.library_password || '');
+      setLibPin(settingsRes.data.library_password || '');
     }
   };
 
@@ -652,7 +650,7 @@ export default function AdminDashboard() {
     setFormLoading(true);
     try {
       await supabase.from('site_settings').upsert({
-        id: 1, library_username: lib_username, library_password: lib_password,
+        id: 1, library_username: '', library_password: lib_pin,
         updated_at: new Date().toISOString()
       });
       setLibCredsSaved(true);
@@ -1462,27 +1460,34 @@ export default function AdminDashboard() {
             {lib_activeSection === 'credentials' && (
               <div className="max-w-lg">
                 <div className="bg-white p-8 rounded-lg shadow-sm border">
-                  <h2 className="text-2xl font-bold mb-1">Library Access Credentials</h2>
+                  <h2 className="text-2xl font-bold mb-1">Library Access PIN</h2>
                   <p className="text-gray-500 text-sm mb-6">
-                    Set the username &amp; password required to enter the library at{' '}
+                    Set a 4-digit PIN required to enter the library at{' '}
                     <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono">/library</code>
                   </p>
                   <form onSubmit={handleLibCredentials} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-semibold mb-1">Username</label>
-                      <input required type="text" value={lib_username} onChange={e => setLibUsername(e.target.value)} className="w-full border-2 p-2 rounded focus:outline-black" placeholder="Choose a username" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold mb-1">Password</label>
+                      <label className="block text-sm font-semibold mb-1">4-Digit PIN</label>
                       <div className="relative">
-                        <input required type={lib_showPass ? 'text' : 'password'} value={lib_password} onChange={e => setLibPassword(e.target.value)} className="w-full border-2 p-2 pr-10 rounded focus:outline-black" placeholder="Choose a password" />
+                        <input 
+                          required 
+                          type={lib_showPass ? 'text' : 'password'} 
+                          value={lib_pin} 
+                          onChange={e => {
+                            const val = e.target.value.replace(/\D/g, '').slice(0, 4);
+                            setLibPin(val);
+                          }} 
+                          className="w-full border-2 p-2 pr-10 rounded focus:outline-black text-center text-2xl tracking-widest font-mono" 
+                          placeholder="••••" 
+                          maxLength={4}
+                        />
                         <button type="button" onClick={() => setLibShowPass(v => !v)} className="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-black">
                           {lib_showPass ? <FiEyeOff size={16} /> : <FiEye size={16} />}
                         </button>
                       </div>
                     </div>
-                    <button disabled={formLoading} type="submit" className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 disabled:opacity-50 transition-colors">
-                      {formLoading ? 'Saving...' : 'Save Credentials'}
+                    <button disabled={formLoading || lib_pin.length !== 4} type="submit" className="w-full bg-black text-white py-3 rounded font-bold hover:bg-gray-800 disabled:opacity-50 transition-colors">
+                      {formLoading ? 'Saving...' : 'Save PIN'}
                     </button>
                   </form>
                   {lib_credsSaved && (
@@ -1491,15 +1496,15 @@ export default function AdminDashboard() {
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                       <div>
-                        <p className="font-bold text-sm">Credentials saved successfully!</p>
+                        <p className="font-bold text-sm">PIN saved successfully!</p>
                         <p className="text-xs mt-0.5 text-green-600">Users can now log in at <strong>/library</strong></p>
                       </div>
                     </div>
                   )}
-                  {lib_username && lib_password && (
+                  {lib_pin && lib_pin.length === 4 && (
                     <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
                       <p className="text-green-700 text-sm font-bold">✓ Library is configured and accessible!</p>
-                      <p className="text-green-600 text-xs mt-1">Visit <strong>/library</strong> to test the login.</p>
+                      <p className="text-green-600 text-xs mt-1">Visit <strong>/library</strong> to test the PIN.</p>
                     </div>
                   )}
                 </div>
