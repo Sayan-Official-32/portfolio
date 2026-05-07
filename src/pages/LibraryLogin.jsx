@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
@@ -43,14 +43,6 @@ export default function LibraryLogin() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const isAuth = localStorage.getItem('library_auth') === 'true';
-    const expiry = localStorage.getItem('library_expiry');
-    if (isAuth && expiry && Date.now() < parseInt(expiry, 10)) {
-      navigate('/library/browse');
-    }
-  }, [navigate]);
-
   const handlePinChange = (index, value) => {
     if (!/^\d*$/.test(value)) return;
     const newPin = [...pin];
@@ -74,13 +66,13 @@ export default function LibraryLogin() {
     e.preventDefault();
     const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
     if (!pastedData) return;
-    
+
     const newPin = [...pin];
     for (let i = 0; i < pastedData.length; i++) {
       newPin[i] = pastedData[i];
     }
     setPin(newPin);
-    
+
     // Focus last filled input or next empty
     const focusIndex = Math.min(pastedData.length, 3);
     if (focusIndex < 4 && newPin[focusIndex] === '') {
@@ -110,8 +102,9 @@ export default function LibraryLogin() {
       if (!data.library_password) { setError('Library access has not been configured yet.'); return; }
 
       if (data.library_password === enteredPin) {
-        localStorage.setItem('library_auth', 'true');
-        localStorage.setItem('library_expiry', String(Date.now() + 30 * 60 * 1000));
+        sessionStorage.setItem('library_auth', 'true');
+        // Store fixed expiry: 30 minutes from now — persists across refreshes
+        sessionStorage.setItem('library_expiry', String(Date.now() + 30 * 60 * 1000));
         navigate('/library/browse');
       } else {
         setError('Invalid PIN. Access denied.');
@@ -333,7 +326,7 @@ export default function LibraryLogin() {
                 <br />
                 Library
                 <br />
-                Login 
+                Login
               </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
