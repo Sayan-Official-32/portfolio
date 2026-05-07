@@ -334,8 +334,8 @@ export default function LibraryBrowser() {
     localStorage.setItem('library_groupBy', groupBy);
   }, [viewMode, sortBy, sortOrder, groupBy]);
 
-  // Fixed-expiry session: reads 'library_expiry' from localStorage — persists across tabs and refreshes
-  const secondsLeft = useSessionTimer('library_expiry', 'localStorage');
+  // Fixed-expiry session: reads 'library_expiry' from sessionStorage — persists across refreshes
+  const secondsLeft = useSessionTimer('library_expiry');
 
   // Lifted expand state — drives sidebar from both sidebar chevrons and main area navigation
   const [expandedIds, setExpandedIds] = useState(() => new Set());
@@ -351,20 +351,21 @@ export default function LibraryBrowser() {
     setLoading(false);
   }, []);
 
+  // Check auth on mount
   useEffect(() => {
-    if (localStorage.getItem('library_auth') !== 'true') {
+    if (sessionStorage.getItem('library_auth') !== 'true') {
       navigate('/library');
       return;
     }
     fetchData();
   }, [navigate, fetchData]);
 
-  // ── Secure session: redirect when library_expiry timestamp passes ──
+  // ── Secure session: sign out + redirect when library_expiry timestamp passes ──
   useSecureSession('library_expiry', useCallback(() => {
-    localStorage.removeItem('library_auth');
-    localStorage.removeItem('library_expiry');
+    sessionStorage.removeItem('library_auth');
+    sessionStorage.removeItem('library_expiry');
     navigate('/library');
-  }, [navigate]), 'localStorage');
+  }, [navigate]));
 
   // Build ancestor path for a folder
   const getFolderPath = useCallback((folderId, allFolders) => {
@@ -403,8 +404,8 @@ export default function LibraryBrowser() {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('library_auth');
-    localStorage.removeItem('library_expiry');
+    sessionStorage.removeItem('library_auth');
+    sessionStorage.removeItem('library_expiry');
     navigate('/library');
   };
 
