@@ -8,14 +8,15 @@
  * @returns {number}         - seconds remaining (0 when expired)
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
-export function useSessionTimer(expiryKey) {
-  const getSecondsLeft = () => {
-    const expiry = sessionStorage.getItem(expiryKey);
+export function useSessionTimer(expiryKey, storageType = 'sessionStorage') {
+  const getSecondsLeft = useCallback(() => {
+    const storage = window[storageType];
+    const expiry = storage.getItem(expiryKey);
     if (!expiry) return 0;
     return Math.max(0, Math.floor((Number(expiry) - Date.now()) / 1000));
-  };
+  }, [expiryKey, storageType]);
 
   const [secondsLeft, setSecondsLeft] = useState(getSecondsLeft);
 
@@ -25,7 +26,7 @@ export function useSessionTimer(expiryKey) {
       setSecondsLeft(getSecondsLeft());
     }, 1000);
     return () => clearInterval(interval);
-  }, [expiryKey]);
+  }, [getSecondsLeft]);
 
   return secondsLeft;
 }

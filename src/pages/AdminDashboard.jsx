@@ -765,6 +765,7 @@ export default function AdminDashboard() {
                 </div>
               );
             })()}
+            <button onClick={() => navigate('/library')} className="bg-gray-200 text-black px-4 py-2 rounded font-bold hover:bg-gray-300">Library</button>
             <button onClick={() => navigate('/')} className="bg-gray-200 text-black px-4 py-2 rounded font-bold hover:bg-gray-300">View Site</button>
             <button onClick={handleLogout} className="bg-black text-white px-4 py-2 rounded font-bold flex items-center gap-2 hover:bg-gray-800">
               <FiLogOut /> Logout

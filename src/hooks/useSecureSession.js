@@ -15,16 +15,17 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 
-export function useSecureSession(expiryKey, onExpire) {
+export function useSecureSession(expiryKey, onExpire, storageType = 'sessionStorage') {
   const onExpireRef = useRef(onExpire);
   useEffect(() => { onExpireRef.current = onExpire; }, [onExpire]);
 
   const checkExpiry = useCallback(() => {
-    const expiry = sessionStorage.getItem(expiryKey);
+    const storage = window[storageType];
+    const expiry = storage.getItem(expiryKey);
     if (!expiry || Date.now() >= Number(expiry)) {
       onExpireRef.current?.();
     }
-  }, [expiryKey]);
+  }, [expiryKey, storageType]);
 
   useEffect(() => {
     // Check immediately on mount (catches already-expired sessions on refresh)

@@ -320,33 +320,25 @@ export default function LibraryBrowser() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'compact'
-  const [sortBy, setSortBy] = useState('title'); // 'title', 'status', 'created_at'
-  const [sortOrder, setSortOrder] = useState('asc'); // 'asc' or 'desc'
+  const [viewMode, setViewMode] = useState(() => localStorage.getItem('library_viewMode') || 'grid');
+  const [sortBy, setSortBy] = useState(() => localStorage.getItem('library_sortBy') || 'title');
+  const [sortOrder, setSortOrder] = useState(() => localStorage.getItem('library_sortOrder') || 'asc');
   const [showSortMenu, setShowSortMenu] = useState(false);
-  const [groupBy, setGroupBy] = useState('none'); // 'none', 'folder', 'author', 'status'
+  const [groupBy, setGroupBy] = useState(() => localStorage.getItem('library_groupBy') || 'none');
   const [showGroupMenu, setShowGroupMenu] = useState(false);
 
-  // Fixed-expiry session: reads 'library_expiry' from sessionStorage — persists across refreshes
-  const secondsLeft = useSessionTimer('library_expiry');
+  useEffect(() => {
+    localStorage.setItem('library_viewMode', viewMode);
+    localStorage.setItem('library_sortBy', sortBy);
+    localStorage.setItem('library_sortOrder', sortOrder);
+    localStorage.setItem('library_groupBy', groupBy);
+  }, [viewMode, sortBy, sortOrder, groupBy]);
+
+  // Fixed-expiry session: reads 'library_expiry' from localStorage — persists across tabs and refreshes
+  const secondsLeft = useSessionTimer('library_expiry', 'localStorage');
 
   // Lifted expand state — drives sidebar from both sidebar chevrons and main area navigation
   const [expandedIds, setExpandedIds] = useState(() => new Set());
-
-  useEffect(() => {
-    if (sessionStorage.getItem('library_auth') !== 'true') {
-      navigate('/library');
-      return;
-    }
-    fetchData();
-  }, [navigate]);
-
-  // ── Secure session: redirect when library_expiry timestamp passes ──
-  useSecureSession('library_expiry', useCallback(() => {
-    sessionStorage.removeItem('library_auth');
-    sessionStorage.removeItem('library_expiry');
-    navigate('/library');
-  }, [navigate]));
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -358,6 +350,21 @@ export default function LibraryBrowser() {
     if (!bRes.error) setBooks(bRes.data || []);
     setLoading(false);
   }, []);
+
+  useEffect(() => {
+    if (localStorage.getItem('library_auth') !== 'true') {
+      navigate('/library');
+      return;
+    }
+    fetchData();
+  }, [navigate, fetchData]);
+
+  // ── Secure session: redirect when library_expiry timestamp passes ──
+  useSecureSession('library_expiry', useCallback(() => {
+    localStorage.removeItem('library_auth');
+    localStorage.removeItem('library_expiry');
+    navigate('/library');
+  }, [navigate]), 'localStorage');
 
   // Build ancestor path for a folder
   const getFolderPath = useCallback((folderId, allFolders) => {
@@ -397,6 +404,7 @@ export default function LibraryBrowser() {
 
   const handleLogout = () => {
     localStorage.removeItem('library_auth');
+    localStorage.removeItem('library_expiry');
     navigate('/library');
   };
 
@@ -556,16 +564,27 @@ export default function LibraryBrowser() {
           );
         })()}
 
-        <button onClick={handleLogout}
-          className="ml-auto text-white/35 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
-          <span className="hidden sm:inline">Exit</span>
-        </button>
+        <div className="ml-auto flex items-center gap-4">
+          <button onClick={() => navigate('/admin')}
+            className="text-white/35 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span className="hidden sm:inline">Admin</span>
+          </button>
+
+          <button onClick={handleLogout}
+            className="text-white/35 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span className="hidden sm:inline">Exit</span>
+          </button>
+        </div>
       </div>
 
       {/* ── Mobile Sidebar Drawer ── */}
