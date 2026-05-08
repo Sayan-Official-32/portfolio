@@ -669,13 +669,17 @@ export default function AdminDashboard() {
     e.preventDefault();
     setFormLoading(true);
     try {
-      await supabase.from('site_settings').upsert({
-        id: 1, library_username: '', library_password: lib_pin,
+      const { error } = await supabase.from('site_settings').update({
+        library_password: lib_pin,
         updated_at: new Date().toISOString()
-      });
+      }).eq('id', 1);
+      if (error) throw error;
       setLibCredsSaved(true);
       setTimeout(() => setLibCredsSaved(false), 4000);
-    } catch (err) { alert(`Error: ${err.message}`); }
+      alert('Library PIN updated successfully!');
+    } catch (err) { 
+      alert(`Error saving PIN: ${err.message}\n\nMake sure you have run database/setup_library.sql in Supabase SQL Editor to add the library_password column.`); 
+    }
     finally { setFormLoading(false); }
   };
   const getSortedItems = (items, type) => {
