@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
-import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff, FiGrid, FiList, FiStar } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiLogOut, FiX, FiEye, FiEyeOff, FiGrid, FiList, FiStar, FiDownload } from 'react-icons/fi';
 import { useSecureSession } from '../hooks/useSecureSession';
 import { useSessionTimer } from '../hooks/useSessionTimer';
 import { getRandomColor } from '../utils/colors';
@@ -32,6 +32,25 @@ export default function AdminDashboard() {
   const [sortBy, setSortBy] = useState('created_at');
   const [sortOrder, setSortOrder] = useState('desc');
   const [showSortMenu, setShowSortMenu] = useState(false);
+
+  // Helper for direct PDF download
+  const downloadPDF = async (url, filename) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename || 'download.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      console.error('Download failed:', error);
+      window.open(url, '_blank');
+    }
+  };
 
   // ================= EXPERIENCE FORM STATE =================
   const [editingId, setEditingId] = useState(null);
@@ -884,9 +903,17 @@ export default function AdminDashboard() {
                           <p className="text-gray-500 text-sm font-semibold mb-2">{exp.period}</p>
                           <p className="text-gray-700 text-sm whitespace-pre-wrap">{exp.description}</p>
                           {exp.certificate_url && (
-                            <a href={exp.certificate_url} target="_blank" rel="noreferrer" className="inline-block mt-3 bg-gray-100 text-sm font-bold px-3 py-1 rounded">
-                              View PDF Cert
-                            </a>
+                            <div className="flex gap-2 mt-3">
+                              <a href={exp.certificate_url} target="_blank" rel="noreferrer" className="bg-gray-100 text-xs font-bold px-3 py-1.5 rounded flex items-center gap-1 hover:bg-gray-200">
+                                <FiEye size={12} /> View PDF
+                              </a>
+                              <button 
+                                onClick={() => downloadPDF(exp.certificate_url, `Certificate_${exp.company.replace(/\s+/g, '_')}.pdf`)}
+                                className="bg-blue-50 text-blue-600 text-xs font-bold px-3 py-1.5 rounded flex items-center gap-1 hover:bg-blue-100"
+                              >
+                                <FiDownload size={12} /> Download
+                              </button>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -1126,9 +1153,17 @@ export default function AdminDashboard() {
                   {getSortedItems(certifications, 'certifications').map(cert => (
                     <div key={cert.id} className="bg-white p-5 rounded-lg border border-gray-200 flex justify-between items-start gap-4">
                       {cert.image_url ? (
-                        <a href={cert.image_url} target="_blank" rel="noreferrer" className="shrink-0 bg-gray-100 text-sm font-bold px-3 py-1 rounded hover:bg-gray-200">
-                          View PDF
-                        </a>
+                        <div className="shrink-0 flex flex-col gap-2">
+                          <a href={cert.image_url} target="_blank" rel="noreferrer" className="bg-gray-100 text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 hover:bg-gray-200">
+                            <FiEye size={10} /> View
+                          </a>
+                          <button 
+                            onClick={() => downloadPDF(cert.image_url, `Cert_${cert.title.replace(/\s+/g, '_')}.pdf`)}
+                            className="bg-blue-50 text-blue-600 text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 hover:bg-blue-100"
+                          >
+                            <FiDownload size={10} /> Save
+                          </button>
+                        </div>
                       ) : (
                         <div className="w-16 h-16 bg-gray-50 border rounded shrink-0 flex items-center justify-center text-xs text-gray-400">No PDF</div>
                       )}
@@ -1170,9 +1205,17 @@ export default function AdminDashboard() {
                     <div className="flex-1">
                       <p className="text-sm text-gray-700 break-all font-mono">{resumeUrl}</p>
                     </div>
-                    <a href={resumeUrl} target="_blank" rel="noreferrer" className="shrink-0 bg-black text-white px-4 py-2 rounded font-bold text-sm hover:bg-gray-800">
-                      View PDF
-                    </a>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a href={resumeUrl} target="_blank" rel="noreferrer" className="bg-gray-100 text-black px-4 py-2 rounded font-bold text-sm hover:bg-gray-200 flex items-center gap-2">
+                        <FiEye size={16} /> View
+                      </a>
+                      <button 
+                        onClick={() => downloadPDF(resumeUrl, 'Sayan_Paul_Resume.pdf')}
+                        className="bg-black text-white px-4 py-2 rounded font-bold text-sm hover:bg-gray-800 flex items-center gap-2"
+                      >
+                        <FiDownload size={16} /> Download
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-gray-400 italic text-sm">No resume uploaded yet. Upload one below!</p>
@@ -1338,7 +1381,19 @@ export default function AdminDashboard() {
                               {book.tags.map((t, i) => <span key={i} className="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded">{t}</span>)}
                             </div>
                           )}
-                          {book.pdf_url && <a href={book.pdf_url} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-xs text-blue-600 font-bold underline">View PDF</a>}
+                          {book.pdf_url && (
+                            <div className="flex gap-2 mt-2">
+                              <a href={book.pdf_url} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-gray-100 text-gray-700 px-2 py-1 rounded font-bold hover:bg-gray-200 flex items-center gap-1">
+                                <FiEye size={10} /> View
+                              </a>
+                              <button 
+                                onClick={() => downloadPDF(book.pdf_url, `${book.title.replace(/\s+/g, '_')}.pdf`)}
+                                className="text-[10px] bg-blue-50 text-blue-600 px-2 py-1 rounded font-bold hover:bg-blue-100 flex items-center gap-1"
+                              >
+                                <FiDownload size={10} /> Download
+                              </button>
+                            </div>
+                          )}
                         </div>
                         <div className="flex gap-2 shrink-0">
                           <button onClick={() => editBook(book)} className="p-2 bg-gray-100 rounded hover:bg-gray-200"><FiEdit2 size={14} /></button>
