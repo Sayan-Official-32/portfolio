@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TbExternalLink } from "react-icons/tb";
+import { FiGithub, FiInfo, FiX, FiCheckCircle, FiTarget, FiZap, FiBarChart2, FiAward } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../utils/supabase';
 
@@ -9,6 +10,7 @@ export default function Projects() {
   const [sortOrder, setSortOrder] = useState('asc');
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [viewMode, setViewMode] = useState('classic'); // 'classic' (alternating) or 'grid'
+  const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
     fetchProjects();
@@ -153,17 +155,28 @@ export default function Projects() {
                 {project.short_description}
               </p>
 
-              <div className="flex items-center gap-4 pt-2">
-                {(project.live_demo_link || project.github_link) && (
-                  <a href={project.live_demo_link || project.github_link} className={`${viewMode === 'classic' ? 'px-5 py-3' : 'px-4 py-2 text-sm'} bg-gradient-to-r from-cyan-500 to-purple-600 text-white rounded-lg font-bold tracking-wide hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:scale-105 transition-all duration-300 flex items-center gap-2 border border-white/10`} target="_blank" rel="noopener noreferrer">
-                    {viewMode === 'classic' ? 'View Project' : 'View'} <TbExternalLink size={viewMode === 'classic' ? 20 : 16} />
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                {project.live_demo_link && (
+                  <a href={project.live_demo_link} className={`${viewMode === 'classic' ? 'px-5 py-3' : 'px-4 py-2 text-sm'} bg-gradient-to-r from-cyan-500 to-purple-600 text-white rounded-lg font-bold tracking-wide hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:scale-105 transition-all duration-300 flex items-center gap-2 border border-white/10`} target="_blank" rel="noopener noreferrer">
+                    {viewMode === 'classic' ? 'Live Demo' : 'Live'} <TbExternalLink size={viewMode === 'classic' ? 18 : 14} />
+                  </a>
+                )}
+                {project.github_link && (
+                  <a href={project.github_link} className={`${viewMode === 'classic' ? 'px-5 py-3' : 'px-4 py-2 text-sm'} bg-white/[0.05] text-white border border-white/10 rounded-lg font-bold tracking-wide hover:bg-white/10 hover:border-white/20 hover:scale-105 transition-all duration-300 flex items-center gap-2`} target="_blank" rel="noopener noreferrer">
+                    <FiGithub size={viewMode === 'classic' ? 18 : 14} /> {viewMode === 'classic' ? 'GitHub' : 'Code'}
                   </a>
                 )}
                 {project.video_demo_link && (
-                  <a href={project.video_demo_link} className={`${viewMode === 'classic' ? 'px-4 py-3' : 'px-3 py-2 text-sm'} text-white border-2 border-white rounded font-bold tracking-wide hover:bg-white hover:text-black transition-colors flex items-center gap-2`} target="_blank" rel="noopener noreferrer">
+                  <a href={project.video_demo_link} className={`${viewMode === 'classic' ? 'px-4 py-3' : 'px-3 py-2 text-sm'} text-white border-2 border-white/10 rounded-lg font-bold tracking-wide hover:bg-white hover:text-black transition-all flex items-center gap-2`} target="_blank" rel="noopener noreferrer">
                     Demo
                   </a>
                 )}
+                <button 
+                  onClick={() => setSelectedProject(project)}
+                  className={`${viewMode === 'classic' ? 'px-4 py-3' : 'px-3 py-2 text-sm'} bg-white text-black rounded-lg font-bold tracking-wide hover:bg-cyan-400 hover:text-black transition-all flex items-center gap-2`}
+                >
+                  <FiInfo size={viewMode === 'classic' ? 18 : 14} /> Details
+                </button>
               </div>
             </div>
           </motion.div>
@@ -172,6 +185,149 @@ export default function Projects() {
           <p className="text-[#71717A] text-center text-lg italic mt-10">More projects coming soon.</p>
         )}
       </div>
+
+      {/* PROJECT DETAILS MODAL */}
+      <AnimatePresence>
+        {selectedProject && (
+          <>
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setSelectedProject(null)}
+              className="fixed inset-0 bg-black/90 backdrop-blur-md z-[100] cursor-zoom-out"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="fixed inset-4 md:inset-10 lg:inset-20 bg-[#0a0a0a] border border-white/10 rounded-3xl z-[101] overflow-hidden flex flex-col shadow-[0_0_100px_rgba(34,211,238,0.2)]"
+            >
+              {/* Header */}
+              <div className="p-6 md:p-8 border-b border-white/5 flex items-center justify-between bg-gradient-to-r from-white/[0.02] to-transparent">
+                <div>
+                  <h2 className="text-2xl md:text-4xl font-extrabold text-white">{selectedProject.title}</h2>
+                  <p className="text-cyan-400 font-bold text-sm mt-1 uppercase tracking-widest">{selectedProject.category}</p>
+                </div>
+                <button onClick={() => setSelectedProject(null)} className="p-3 bg-white/5 hover:bg-white/10 rounded-full text-white transition-colors">
+                  <FiX size={24} />
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="flex-1 overflow-y-auto p-6 md:p-10 space-y-12 custom-scrollbar">
+                
+                {/* Intro Section */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                  <div className="space-y-6">
+                    <div className="space-y-3">
+                       <h4 className="text-white font-bold flex items-center gap-2 text-lg">
+                         <FiZap className="text-yellow-400" /> Overview
+                       </h4>
+                       <p className="text-gray-400 leading-relaxed text-base whitespace-pre-wrap">{selectedProject.detailed_description || selectedProject.short_description}</p>
+                    </div>
+                    <div className="space-y-3">
+                       <h4 className="text-white font-bold flex items-center gap-2 text-lg">
+                         <FiTarget className="text-purple-400" /> Tech Stack
+                       </h4>
+                       <div className="flex flex-wrap gap-2">
+                          {selectedProject.tech_stack?.map((tech, i) => (
+                            <span key={i} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-sm text-white/80">{tech}</span>
+                          ))}
+                       </div>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl overflow-hidden border border-white/10">
+                    <img src={selectedProject.project_image} alt={selectedProject.title} className="w-full h-full object-cover" />
+                  </div>
+                </div>
+
+                {/* Grid Info */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {selectedProject.problem_statement && (
+                    <div className="p-6 bg-white/[0.02] border border-white/5 rounded-2xl space-y-3 hover:border-white/10 transition-colors">
+                      <h4 className="text-white font-bold flex items-center gap-2 uppercase tracking-wider text-xs text-red-400">
+                         Problem
+                      </h4>
+                      <p className="text-gray-400 text-sm leading-relaxed">{selectedProject.problem_statement}</p>
+                    </div>
+                  )}
+                  {selectedProject.solution_approach && (
+                    <div className="p-6 bg-white/[0.02] border border-white/5 rounded-2xl space-y-3 hover:border-white/10 transition-colors">
+                      <h4 className="text-white font-bold flex items-center gap-2 uppercase tracking-wider text-xs text-green-400">
+                         Solution
+                      </h4>
+                      <p className="text-gray-400 text-sm leading-relaxed">{selectedProject.solution_approach}</p>
+                    </div>
+                  )}
+                  {selectedProject.challenges_faced && (
+                    <div className="p-6 bg-white/[0.02] border border-white/5 rounded-2xl space-y-3 hover:border-white/10 transition-colors">
+                      <h4 className="text-white font-bold flex items-center gap-2 uppercase tracking-wider text-xs text-orange-400">
+                         Challenges
+                      </h4>
+                      <p className="text-gray-400 text-sm leading-relaxed">{selectedProject.challenges_faced}</p>
+                    </div>
+                  )}
+                  {selectedProject.results_metrics && (
+                    <div className="p-6 bg-white/[0.02] border border-white/5 rounded-2xl space-y-3 hover:border-white/10 transition-colors">
+                      <h4 className="text-white font-bold flex items-center gap-2 uppercase tracking-wider text-xs text-blue-400">
+                         Results & Metrics
+                      </h4>
+                      <p className="text-gray-400 text-sm leading-relaxed font-semibold italic">{selectedProject.results_metrics}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Key Features */}
+                {selectedProject.key_features?.length > 0 && (
+                  <div className="space-y-6">
+                    <h4 className="text-white font-bold flex items-center gap-2 text-xl">
+                       <FiCheckCircle className="text-cyan-400" /> Key Features
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {selectedProject.key_features.map((feature, i) => (
+                        <div key={i} className="flex items-start gap-3 p-4 bg-white/5 rounded-xl border border-white/10">
+                           <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-2 shrink-0" />
+                           <span className="text-sm text-gray-300">{feature}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Screenshots Gallery */}
+                {selectedProject.screenshots_gallery?.length > 0 && (
+                  <div className="space-y-6">
+                    <h4 className="text-white font-bold flex items-center gap-2 text-xl">
+                       <FiAward className="text-yellow-400" /> Gallery
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {selectedProject.screenshots_gallery.map((img, i) => (
+                        <img key={i} src={img} alt={`screenshot ${i}`} className="w-full rounded-2xl border border-white/10 hover:border-cyan-400/50 transition-colors" />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer Actions */}
+              <div className="p-6 border-t border-white/5 bg-black flex flex-wrap gap-4 justify-center md:justify-start">
+                {selectedProject.live_demo_link && (
+                  <a href={selectedProject.live_demo_link} target="_blank" rel="noreferrer" className="px-8 py-3 bg-cyan-500 text-black font-bold rounded-xl hover:bg-cyan-400 transition-all flex items-center gap-2 shadow-lg shadow-cyan-500/20">
+                    <TbExternalLink size={20} /> Live Demo
+                  </a>
+                )}
+                {selectedProject.github_link && (
+                  <a href={selectedProject.github_link} target="_blank" rel="noreferrer" className="px-8 py-3 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-all flex items-center gap-2 border border-white/10">
+                    <FiGithub size={20} /> GitHub Source
+                  </a>
+                )}
+                {selectedProject.video_demo_link && (
+                  <a href={selectedProject.video_demo_link} target="_blank" rel="noreferrer" className="px-8 py-3 border border-white rounded-xl text-white font-bold hover:bg-white hover:text-black transition-all">
+                    Video Demo
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

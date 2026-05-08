@@ -600,8 +600,19 @@ export default function AdminDashboard() {
   const addTag = (e, state, setter) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const val = e.target.value.trim();
-      if (val && !state.includes(val)) setter([...state, val]);
+      const rawVal = e.target.value.trim();
+      if (!rawVal) return;
+
+      // Split by comma, trim each, and filter out duplicates/empty strings
+      const newItems = rawVal.split(',')
+        .map(t => t.trim())
+        .filter(t => t !== '' && !state.includes(t));
+
+      if (newItems.length > 0) {
+        // Use a Set to ensure we don't add duplicates that were already in the split list
+        const uniqueNewItems = [...new Set(newItems)];
+        setter([...state, ...uniqueNewItems]);
+      }
       e.target.value = '';
     }
   };
@@ -996,7 +1007,7 @@ export default function AdminDashboard() {
                   <h3 className="font-bold text-gray-700">3. Tags & Features</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold mb-1">Tech Stack (Press Enter to add)</label>
+                      <label className="block text-sm font-semibold mb-1">Tech Stack (Enter or comma separated)</label>
                       <input type="text" onKeyDown={e => addTag(e, p_techStack, setPTechStack)} placeholder="e.g. React, Node..." className="w-full border p-2 rounded mb-2" />
                       <div className="flex flex-wrap gap-1">
                         {p_techStack.map((t, i) => (
@@ -1007,7 +1018,7 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold mb-1">Key Features (Press Enter to add)</label>
+                      <label className="block text-sm font-semibold mb-1">Key Features (Enter or comma separated)</label>
                       <input type="text" onKeyDown={e => addTag(e, p_keyFeatures, setPKeyFeatures)} placeholder="e.g. Real-time auth..." className="w-full border p-2 rounded mb-2" />
                       <div className="flex flex-wrap gap-1">
                         {p_keyFeatures.map((t, i) => (
@@ -1029,12 +1040,12 @@ export default function AdminDashboard() {
                       <input type="checkbox" checked={p_featured} onChange={e => setPFeatured(e.target.checked)} className="w-5 h-5 accent-black scale-125" />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold mb-1">GitHub Link</label>
-                      <input type="url" value={p_github} onChange={e => setPGithub(e.target.value)} className="w-full border p-2 rounded" />
+                      <label className="block text-sm font-semibold mb-1">GitHub Link*</label>
+                      <input required type="url" value={p_github} onChange={e => setPGithub(e.target.value)} className="w-full border p-2 rounded focus:outline-black" placeholder="https://github.com/..." />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold mb-1">Live Demo / Video URL</label>
-                      <input type="url" value={p_liveUrl} onChange={e => setPLiveUrl(e.target.value)} placeholder="Live demo prioritised" className="w-full border p-2 rounded" />
+                      <label className="block text-sm font-semibold mb-1">Live Demo / Video URL*</label>
+                      <input required type="url" value={p_liveUrl} onChange={e => setPLiveUrl(e.target.value)} placeholder="Live demo prioritised" className="w-full border p-2 rounded focus:outline-black" />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold mb-1">Main Cover Image*</label>
@@ -1292,7 +1303,7 @@ export default function AdminDashboard() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold mb-1">Tags (Press Enter to add)</label>
+                      <label className="block text-sm font-semibold mb-1">Tags (Enter or comma separated)</label>
                       <input type="text" onKeyDown={e => addTag(e, lb_tags, setLbTags)} placeholder="e.g. Science, Math..." className="w-full border p-2 rounded mb-2" />
                       <div className="flex flex-wrap gap-1">
                         {lb_tags.map((t, i) => (

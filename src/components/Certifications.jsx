@@ -118,57 +118,85 @@ export default function Certifications() {
         </div>
       </div>
 
-      <div className={viewMode === 'grid' ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" : "flex flex-col gap-4"}>
-        {displayCerts.map((cert, index) => (
-          <motion.div
-            key={cert.id}
-            layout
-            onClick={() => cert.image_url && window.open(cert.image_url, '_blank')}
-            className={`bg-black/5 border border-black/10 backdrop-blur-md rounded-xl shadow-sm hover:shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:border-purple-500/50 hover:-translate-y-1 transition-all duration-300 flex ${viewMode === 'grid' ? 'flex-col h-full p-6' : 'flex-row items-center p-4 gap-6'} group ${cert.image_url ? 'cursor-pointer' : 'cursor-default'}`}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
-            viewport={{ once: true }}
-          >
-            {cert.image_url ? (
-              <div className={`${viewMode === 'grid' ? 'w-full h-48 mb-5' : 'w-24 h-24 sm:w-32 sm:h-32'} overflow-hidden rounded-lg border border-black/10 bg-black/5 flex items-center justify-center relative group-hover:border-cyan-500/30 transition-colors shrink-0`}>
-                <Document
-                  file={cert.image_url}
-                  loading={<p className="text-[10px] text-gray-500">...</p>}
+      <motion.div 
+        layout 
+        transition={{ 
+          layout: { type: "spring", stiffness: 180, damping: 28, mass: 1 } 
+        }}
+        className={viewMode === 'grid' ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" : "flex flex-col gap-4"}
+      >
+        <AnimatePresence mode="popLayout">
+          {displayCerts.map((cert, index) => (
+            <motion.div
+              key={cert.id}
+              layout
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ 
+                duration: 0.4,
+                layout: { type: "spring", stiffness: 180, damping: 28, mass: 1 }
+              }}
+              onClick={() => cert.image_url && window.open(cert.image_url, '_blank')}
+              className={`bg-black/5 border border-black/10 backdrop-blur-md rounded-xl shadow-sm hover:shadow-[0_0_40px_rgba(168,85,247,0.2)] hover:border-purple-500/50 hover:-translate-y-1 transition-all duration-300 flex ${viewMode === 'grid' ? 'flex-col h-full p-6' : 'flex-row items-center p-4 gap-6'} group ${cert.image_url ? 'cursor-pointer' : 'cursor-default'}`}
+            >
+              {cert.image_url ? (
+                <motion.div 
+                  layout
+                  className={`${viewMode === 'grid' ? 'w-full h-48 mb-5' : 'w-24 h-24 sm:w-32 sm:h-32'} overflow-hidden rounded-lg border border-black/10 bg-black/5 flex items-center justify-center relative group-hover:border-cyan-500/30 transition-colors shrink-0`}
                 >
-                  <Page
-                    pageNumber={1}
-                    width={viewMode === 'grid' ? 300 : 150}
-                    renderTextLayer={false}
-                    renderAnnotationLayer={false}
-                  />
-                </Document>
-                <div className="absolute inset-0 bg-white/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
-                  <span className="text-cyan-600 font-bold px-3 py-1.5 border-2 border-cyan-500 rounded-lg shadow-sm text-[10px]">View PDF</span>
-                </div>
-              </div>
-            ) : (
-              <div className="bg-gradient-to-br from-purple-500 to-cyan-500 text-white w-12 h-12 flex items-center justify-center rounded-lg shrink-0 shadow-lg">
-                <FiAward size={24} />
-              </div>
-            )}
-            <div className="flex-grow min-w-0">
-              <h3 className={`font-bold leading-tight text-black group-hover:text-cyan-600 transition-colors ${viewMode === 'grid' ? 'text-xl' : 'text-base sm:text-lg truncate'}`}>{cert.title}</h3>
-              <p className="text-purple-600 text-xs mt-1 mb-2 font-semibold tracking-wide">{cert.issuer} {cert.issue_date && `• ${cert.issue_date}`}</p>
-              {viewMode === 'grid' && <p className="text-gray-600 text-sm flex-grow whitespace-pre-wrap leading-relaxed">{cert.description}</p>}
-              
-              {cert.credential_url && (
-                <div className={`${viewMode === 'grid' ? 'mt-5 pt-5 border-t border-black/10' : 'mt-2'}`}>
-                  <a href={cert.credential_url} target="_blank" rel="noopener noreferrer" 
-                    onClick={(e) => e.stopPropagation()}
-                    className="text-[11px] font-bold bg-black/5 border border-black/20 text-black px-4 py-2 rounded-lg inline-block hover:bg-gradient-to-r hover:from-cyan-500 hover:to-purple-600 hover:text-white hover:border-transparent hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] transition-all duration-300">
-                    Verify &rarr;
-                  </a>
-                </div>
+                  <Document
+                    file={cert.image_url}
+                    loading={<div className="animate-pulse bg-gray-200 w-full h-full" />}
+                  >
+                    <Page
+                      pageNumber={1}
+                      width={300} 
+                      scale={viewMode === 'grid' ? 1 : 0.5}
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
+                    />
+                  </Document>
+                  <div className="absolute inset-0 bg-white/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                    <span className="text-cyan-600 font-bold px-3 py-1.5 border-2 border-cyan-500 rounded-lg shadow-sm text-[10px]">View PDF</span>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div layout className="bg-gradient-to-br from-purple-500 to-cyan-500 text-white w-12 h-12 flex items-center justify-center rounded-lg shrink-0 shadow-lg">
+                  <FiAward size={24} />
+                </motion.div>
               )}
-            </div>
-          </motion.div>
-        ))}
+              <motion.div layout className="flex-grow min-w-0">
+                <motion.h3 layout className={`font-bold leading-tight text-black group-hover:text-cyan-600 transition-colors ${viewMode === 'grid' ? 'text-xl' : 'text-base sm:text-lg truncate'}`}>{cert.title}</motion.h3>
+                <motion.p layout className="text-purple-600 text-xs mt-1 mb-2 font-semibold tracking-wide">{cert.issuer} {cert.issue_date && `• ${cert.issue_date}`}</motion.p>
+                
+                <AnimatePresence>
+                  {viewMode === 'grid' && (
+                    <motion.p 
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="text-gray-600 text-sm flex-grow whitespace-pre-wrap leading-relaxed overflow-hidden"
+                    >
+                      {cert.description}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+                
+                {cert.credential_url && (
+                  <motion.div layout className={`${viewMode === 'grid' ? 'mt-5 pt-5 border-t border-black/10' : 'mt-2'}`}>
+                    <a href={cert.credential_url} target="_blank" rel="noopener noreferrer" 
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-[11px] font-bold bg-black/5 border border-black/20 text-black px-4 py-2 rounded-lg inline-block hover:bg-gradient-to-r hover:from-cyan-500 hover:to-purple-600 hover:text-white hover:border-transparent hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] transition-all duration-300">
+                      Verify &rarr;
+                    </a>
+                  </motion.div>
+                )}
+              </motion.div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+
         {certifications.length === 0 && (
           <div className="col-span-full">
             <p className="text-gray-500 text-center italic mt-4">Certifications rolling in soon.</p>
@@ -185,7 +213,7 @@ export default function Certifications() {
             </button>
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }
