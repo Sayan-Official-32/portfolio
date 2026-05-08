@@ -92,7 +92,23 @@ export default function Education() {
           viewport={{ once: true, margin: '-60px' }}
         >
           {/* Vertical timeline line with gradient fade */}
-          <div className="absolute left-5 lg:left-1/2 top-0 h-full w-[2px] bg-gradient-to-b from-transparent via-cyan-500/50 to-transparent -translate-x-1/2 hidden sm:block" />
+          <div className="absolute left-5 lg:left-1/2 top-0 h-full w-[2px] bg-gradient-to-b from-transparent via-cyan-500/50 to-transparent -translate-x-1/2 hidden sm:block overflow-hidden">
+            {/* Animated glowing streak moving from bottom to top */}
+            <motion.div 
+              className="absolute left-0 w-full h-40 bg-gradient-to-t from-transparent via-cyan-400 to-transparent"
+              animate={{ 
+                top: ["100%", "-40%"] 
+              }}
+              transition={{ 
+                duration: 3, 
+                repeat: Infinity, 
+                ease: "linear" 
+              }}
+              style={{ 
+                boxShadow: '0 0 15px rgba(34,211,238,0.6)',
+              }}
+            />
+          </div>
 
           <div className="flex flex-col gap-10 lg:gap-16">
             {educations.map((edu, index) => {
